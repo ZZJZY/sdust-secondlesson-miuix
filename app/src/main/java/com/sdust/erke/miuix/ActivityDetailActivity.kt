@@ -68,9 +68,6 @@ import io.github.suqi8.coui.kmp.blur.rememberLayerBackdrop as couiRememberLayerB
 import io.github.suqi8.coui.kmp.shader.isRuntimeShaderSupported as couiShaderSupported
 import top.yukonga.miuix.kmp.blur.layerBackdrop as miuixLayerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop as miuixRememberLayerBackdrop
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
-import top.yukonga.miuix.kmp.icon.extended.Refresh
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported as miuixShaderSupported
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.io.File

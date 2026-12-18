@@ -9,13 +9,13 @@ Jetpack Compose 重写，Miuix（HyperOS）与 COUI（ColorOS 17）双界面可�
 
 [![Release](https://img.shields.io/github/v/release/ZZJZY/sdust-secondlesson-miuix?label=release&color=0B8F6A&include_prereleases)](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases)
 [![Stars](https://img.shields.io/github/stars/ZZJZY/sdust-secondlesson-miuix?label=stars&color=0B8F6A)](https://github.com/ZZJZY/sdust-secondlesson-miuix/stargazers)
-[![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
-[![Miuix](https://img.shields.io/badge/Miuix-0.9.5--rc02-FF6900)](https://github.com/compose-miuix-ui/miuix)
-[![COUI](https://img.shields.io/badge/COUI-2.1.0-FF6A00)](https://github.com/suqi8/COUI)
+[![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Miuix](https://img.shields.io/badge/Miuix-0.9.5--rc06-FF6900)](https://github.com/compose-miuix-ui/miuix)
+[![COUI](https://img.shields.io/badge/COUI-2.3.0-FF6A00)](https://github.com/suqi8/COUI)
 [![License](https://img.shields.io/github/license/ZZJZY/sdust-secondlesson-miuix?label=license)](LICENSE)
 
-[下载 3.0.0 预览版](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases/tag/v3.0.0) · [给它点个 Star](https://github.com/ZZJZY/sdust-secondlesson-miuix/stargazers) · [与原版的区别](#与原版的区别) · [构建](#构建) · [自定义脚本](docs/SCRIPTS.md)
+[下载 3.0.1 预览版](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases/tag/v3.0.1) · [给它点个 Star](https://github.com/ZZJZY/sdust-secondlesson-miuix/stargazers) · [与原版的区别](#与原版的区别) · [构建](#构建) · [自定义脚本](docs/SCRIPTS.md)
 
 </div>
 
@@ -25,7 +25,7 @@ Jetpack Compose 重写，Miuix（HyperOS）与 COUI（ColorOS 17）双界面可�
 
 二课助手用于查询和报名山东科技大学「第二课堂」活动，并提供签到码、学时统计、活动收藏等便捷功能。
 
-本分支在 Miuix 版基础上加入 **COUI 2.1.0（ColorOS 17 风格）**：同一个 APK 内置 Miuix 与 COUI 两套组件库，可在设置中切换，重启生效。**3.0.0 为预览版（Pre-release）**，2.x 稳定线仍从 `main` 分支发布。
+本分支在 Miuix 版基础上加入 **COUI 2.3.0（ColorOS 17 风格）**：同一个 APK 内置 Miuix 与 COUI 两套组件库，可在设置中切换，重启生效。**3.0.x 为预览版（Pre-release）**，2.x 稳定线仍从 `main` 分支发布。
 
 应用包名为 `com.sdust.erke.miuix`，可与原版二课助手同时安装。
 
@@ -35,7 +35,7 @@ Jetpack Compose 重写，Miuix（HyperOS）与 COUI（ColorOS 17）双界面可�
 | --- | --- |
 | 自动 | OPPO / realme / 一加默认 COUI，其他厂商默认 MIUIX |
 | MIUIX | Miuix 0.9.5，HyperOS 风格，保留 OS4 液态玻璃 |
-| COUI | COUI 2.1.0，ColorOS 17 风格，使用材质模糊替代玻璃 |
+| COUI | COUI 2.3.0，ColorOS 17 风格，使用材质模糊替代玻璃 |
 
 入口：设置 → 外观与主题 → 界面风格（切换后重启应用生效）。
 
@@ -77,11 +77,11 @@ Jetpack Compose 重写，Miuix（HyperOS）与 COUI（ColorOS 17）双界面可�
 | 维度 | 上游原版 | 本分支 |
 | --- | --- | --- |
 | 界面实现 | Android View / XML | Jetpack Compose，全部界面 Kotlin 重写 |
-| 设计语言 | Material 组件 | Miuix 0.9.5 + COUI 2.1.0 双风格，可切换 |
+| 设计语言 | Material 组件 | Miuix 0.9.5 + COUI 2.3.0 双风格，可切换 |
 | 材质效果 | 无 | MIUIX 用 OS4 玻璃，COUI 用 ColorOS 17 材质模糊 |
 | 包名 | `com.sdust.erke` | `com.sdust.erke.miuix`，可与原版共存 |
 | 业务逻辑 | Java | 保留 Java，按 Compose 结构重新组织 |
-| 构建工具链 | AGP 8.4.1 / Gradle 8 / compileSdk 34 | AGP 9.5.3 / Kotlin 2.4.21 / Gradle 9.9.3 / compileSdk 37.2 |
+| 构建工具链 | AGP 8.4.1 / Gradle 8 / compileSdk 34 | AGP 9.5.3 / Kotlin 2.5.0 / Gradle 9.9.4 / compileSdk 37.2 |
 | webVPN 附件 | 附件按直连地址加载，校外不可用 | 附件地址自动改写为 webVPN 路径，校外可用 |
 | 检查更新 | 无 | 关于页手动检查 GitHub Release，可查看日志并下载 |
 | 开发者工具 | 无 | 开发者选项与自定义 JavaScript 脚本 |
@@ -100,9 +100,9 @@ Jetpack Compose 重写，Miuix（HyperOS）与 COUI（ColorOS 17）双界面可�
 
 ## 下载
 
-- **3.0.0 预览版（Pre-release）**：[v3.0.0](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases/tag/v3.0.0)，资产 `erke-miuix-3.0.0-release.apk`
+- **3.0.1 预览版（Pre-release）**：[v3.0.1](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases/tag/v3.0.1)，资产 `erke-miuix-3.0.1-release.apk`
 - **2.x 稳定版**：从 `main` 分支发布，见 [Releases](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases)
-- versionCode 50，可直接覆盖 2.x 安装（使用同一 release 签名）
+- versionCode 51，可直接覆盖 2.x 安装（使用同一 release 签名）
 - 材质模糊需要 Android 13+ 且支持 Runtime Shader，不支持的设备自动回退为不透明样式
 - 若曾安装 debug 签名版本，需要先卸载
 
@@ -112,7 +112,7 @@ Jetpack Compose 重写，Miuix（HyperOS）与 COUI（ColorOS 17）双界面可�
 
 - JDK 17
 - Android SDK Platform 37.2（配合 `compileSdkMinor 2`）与 Build-Tools 37.0.0
-- Gradle 9.6 及以上（本项目使用 9.9.3）
+- Gradle 9.6 及以上（本项目使用 9.9.4）
 
 ```bash
 # Debug
@@ -122,9 +122,9 @@ gradle assembleDebug      # app/build/outputs/apk/debug/app-debug.apk
 gradle assembleRelease    # app/build/outputs/apk/release/app-release.apk
 ```
 
-项目通过 `android.builtInKotlin=false` + `android.newDsl=false` 使用外部 Kotlin Gradle 插件 2.4.21（AGP 9 内置 Kotlin 版本较旧，无法读取 Miuix/COUI 的 2.4 字节码）。
+项目通过 `android.builtInKotlin=false` + `android.newDsl=false` 使用外部 Kotlin Gradle 插件 2.5.0（AGP 9 内置 Kotlin 版本较旧，无法读取 Miuix/COUI 的 2.4+ 字节码）。
 
-`app/build.gradle` 固定 `material-color-utilities` 为 **5.0.0**：Miuix 会把它顶到 6.0.0，而 COUI 2.1.0 是按 5.0.0 编译的，升级会导致 COUI 在 Monet 取色时崩溃。
+COUI 2.3.0 与 Miuix 0.9.5-rc06 均依赖 `material-color-utilities` 6.1.0，已不再需要强制固定 5.0.0。
 
 ### Release 签名
 
@@ -150,13 +150,13 @@ keyPassword=你的key密码
 
 ## 技术栈
 
-- Kotlin 2.4.21、Jetpack Compose（Compose Multiplatform 1.13.0-rc01）
-- Miuix 0.9.5-rc02：HyperOS 风格组件、图标、Blur 与 Glass 材质
-- COUI 2.1.0：ColorOS 17 风格组件、图标与材质模糊
-- material-color-utilities 5.0.0（固定版本）
-- ZXing：签到二维码生成
-- Rhino：开发者选项中的 JavaScript 脚本引擎
-- AGP 9.5.3、Gradle 9.9.3、compileSdk 37.2、minSdk 24
+- Kotlin 2.5.0、Jetpack Compose（Compose 1.13.0）
+- Miuix 0.9.5-rc06：HyperOS 风格组件、Symbol 图标、Blur 与 Glass 材质
+- COUI 2.3.0：ColorOS 17 风格组件、图标与材质模糊
+- material-color-utilities 6.1.0
+- ZXing 3.5.4：签到二维码生成
+- Rhino 1.9.3：开发者选项中的 JavaScript 脚本引擎
+- AGP 9.5.3、Gradle 9.9.4、compileSdk 37.2、minSdk 26
 
 ## 开源致谢
 

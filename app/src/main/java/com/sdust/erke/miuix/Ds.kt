@@ -67,21 +67,18 @@ import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
 import top.yukonga.miuix.kmp.basic.TextField as MiuixTextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.Search as MiuixSearch
-import top.yukonga.miuix.kmp.icon.extended.ChevronBackward as MiuixChevronBackward
-import top.yukonga.miuix.kmp.icon.extended.ChevronForward as MiuixChevronForward
-import top.yukonga.miuix.kmp.icon.extended.Community as MiuixCommunity
-import top.yukonga.miuix.kmp.icon.extended.Contacts as MiuixContacts
-import top.yukonga.miuix.kmp.icon.extended.Favorites as MiuixFavorites
-import top.yukonga.miuix.kmp.icon.extended.FavoritesFill as MiuixFavoritesFill
-import top.yukonga.miuix.kmp.icon.extended.Messages as MiuixMessages
-import top.yukonga.miuix.kmp.icon.extended.Ok as MiuixOk
-import top.yukonga.miuix.kmp.icon.extended.Refresh as MiuixRefresh
-import top.yukonga.miuix.kmp.icon.extended.Settings as MiuixSettings
-import top.yukonga.miuix.kmp.icon.extended.Tasks as MiuixTasks
-import top.yukonga.miuix.kmp.icon.glass.Community as MiuixGlassCommunity
-import top.yukonga.miuix.kmp.icon.glass.Contacts as MiuixGlassContacts
-import top.yukonga.miuix.kmp.icon.glass.Tasks as MiuixGlassTasks
+import top.yukonga.miuix.kmp.icon.symbol.Search as MiuixSearch
+import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward as MiuixChevronBackward
+import top.yukonga.miuix.kmp.icon.symbol.ChevronForward as MiuixChevronForward
+import top.yukonga.miuix.kmp.icon.symbol.Community as MiuixCommunity
+import top.yukonga.miuix.kmp.icon.symbol.Contacts as MiuixContacts
+import top.yukonga.miuix.kmp.icon.symbol.Favorites as MiuixFavorites
+import top.yukonga.miuix.kmp.icon.symbol.FavoritesFill as MiuixFavoritesFill
+import top.yukonga.miuix.kmp.icon.symbol.Messages as MiuixMessages
+import top.yukonga.miuix.kmp.icon.symbol.Ok as MiuixOk
+import top.yukonga.miuix.kmp.icon.symbol.Refresh as MiuixRefresh
+import top.yukonga.miuix.kmp.icon.symbol.Settings as MiuixSettings
+import top.yukonga.miuix.kmp.icon.symbol.Tasks as MiuixTasks
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 统一色槽：字段名沿用页面现有的命名，内部映射到当前组件库。 */
@@ -171,49 +168,49 @@ object AppDesign {
 object AppIcons {
     val chevronBackward: ImageVector
         @Composable @ReadOnlyComposable get() =
-            if (isCouiStyle()) COUIIcons.CouiChevronBackward else MiuixIcons.MiuixChevronBackward
+            if (isCouiStyle()) COUIIcons.CouiChevronBackward else MiuixIcons.Symbol.MiuixChevronBackward.asImageVector()
     val chevronForward: ImageVector
         @Composable @ReadOnlyComposable get() =
-            if (isCouiStyle()) COUIIcons.CouiChevronForward else MiuixIcons.MiuixChevronForward
+            if (isCouiStyle()) COUIIcons.CouiChevronForward else MiuixIcons.Symbol.MiuixChevronForward.asImageVector()
     val ok: ImageVector
         @Composable @ReadOnlyComposable get() =
-            if (isCouiStyle()) COUIIcons.CouiOk else MiuixIcons.MiuixOk
+            if (isCouiStyle()) COUIIcons.CouiOk else MiuixIcons.Symbol.MiuixOk.asImageVector()
     val search: ImageVector
         @Composable @ReadOnlyComposable get() =
-            if (isCouiStyle()) COUIIcons.CouiSearch else MiuixIcons.Basic.MiuixSearch
+            if (isCouiStyle()) COUIIcons.CouiSearch else MiuixIcons.Symbol.MiuixSearch.asImageVector()
     val tasks: ImageVector
         @Composable @ReadOnlyComposable get() =
-            if (isCouiStyle()) COUIIcons.CouiTasks else MiuixIcons.MiuixTasks
+            if (isCouiStyle()) COUIIcons.CouiTasks else MiuixIcons.Symbol.MiuixTasks.asImageVector()
     val community: ImageVector
         @Composable @ReadOnlyComposable get() =
-            if (isCouiStyle()) COUIIcons.CouiCommunity else MiuixIcons.MiuixCommunity
+            if (isCouiStyle()) COUIIcons.CouiCommunity else MiuixIcons.Symbol.MiuixCommunity.asImageVector()
     val contacts: ImageVector
         @Composable @ReadOnlyComposable get() =
-            if (isCouiStyle()) COUIIcons.CouiContacts else MiuixIcons.MiuixContacts
+            if (isCouiStyle()) COUIIcons.CouiContacts else MiuixIcons.Symbol.MiuixContacts.asImageVector()
     val settings: ImageVector
         @Composable @ReadOnlyComposable get() =
-            if (isCouiStyle()) COUIIcons.CouiSettings else MiuixIcons.MiuixSettings
+            if (isCouiStyle()) COUIIcons.CouiSettings else MiuixIcons.Symbol.MiuixSettings.asImageVector()
     val refresh: ImageVector
         @Composable @ReadOnlyComposable get() =
-            if (isCouiStyle()) COUIIcons.CouiRefresh else MiuixIcons.MiuixRefresh
+            if (isCouiStyle()) COUIIcons.CouiRefresh else MiuixIcons.Symbol.MiuixRefresh.asImageVector()
     val messages: ImageVector
         @Composable @ReadOnlyComposable get() =
-            if (isCouiStyle()) COUIIcons.CouiMessages else MiuixIcons.MiuixMessages
+            if (isCouiStyle()) COUIIcons.CouiMessages else MiuixIcons.Symbol.MiuixMessages.asImageVector()
     val favorites: ImageVector
         @Composable @ReadOnlyComposable get() =
-            if (isCouiStyle()) COUIIcons.CouiFavorites else MiuixIcons.MiuixFavorites
+            if (isCouiStyle()) COUIIcons.CouiFavorites else MiuixIcons.Symbol.MiuixFavorites.asImageVector()
     val favoritesFill: ImageVector
         @Composable @ReadOnlyComposable get() =
-            if (isCouiStyle()) COUIIcons.CouiFavoritesFill else MiuixIcons.MiuixFavoritesFill
+            if (isCouiStyle()) COUIIcons.CouiFavoritesFill else MiuixIcons.Symbol.MiuixFavoritesFill.asImageVector()
     val glassTasks: ImageVector
         @Composable @ReadOnlyComposable get() =
-            if (isCouiStyle()) COUIIcons.CouiTasks else MiuixIcons.Glass.MiuixGlassTasks
+            if (isCouiStyle()) COUIIcons.CouiTasks else MiuixIcons.Symbol.MiuixTasks.asImageVector()
     val glassCommunity: ImageVector
         @Composable @ReadOnlyComposable get() =
-            if (isCouiStyle()) COUIIcons.CouiCommunity else MiuixIcons.Glass.MiuixGlassCommunity
+            if (isCouiStyle()) COUIIcons.CouiCommunity else MiuixIcons.Symbol.MiuixCommunity.asImageVector()
     val glassContacts: ImageVector
         @Composable @ReadOnlyComposable get() =
-            if (isCouiStyle()) COUIIcons.CouiContacts else MiuixIcons.Glass.MiuixGlassContacts
+            if (isCouiStyle()) COUIIcons.CouiContacts else MiuixIcons.Symbol.MiuixContacts.asImageVector()
 }
 
 // ---------------- 组件封装 ----------------

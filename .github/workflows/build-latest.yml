@@ -4,7 +4,6 @@ name: Build with latest dependencies
 #   1. 从 Maven 元数据查询各依赖的最新版本，就地改写 build.gradle / app/build.gradle
 #   2. 编译当前分支（两个分支各自运行自己的本工作流，互不重复构建）
 #   3. 上传 APK 作为 workflow artifact，并在运行摘要中列出依赖版本变化
-#   4. gradle.properties 开启 configuration cache 与 build cache，并由 setup-gradle 加密缓存复用
 #
 # 触发方式：
 #   - push 到所在分支（main 或 feat/coui-adaptation）时自动构建该分支
@@ -57,9 +56,6 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
-        with:
-          # 用于加密/解密 configuration cache 缓存数据（gradle.properties 已开启 configuration-cache 与 caching）
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       - name: Read branch
         id: branch

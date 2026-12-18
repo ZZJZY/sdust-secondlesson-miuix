@@ -4,7 +4,9 @@ name: Build with latest dependencies
 #   1. 从 Maven 元数据查询各依赖的最新版本，就地改写 build.gradle / app/build.gradle
 #   2. 编译当前分支（两个分支各自运行自己的本工作流，互不重复构建）
 #   3. 上传 APK 作为 workflow artifact，并在运行摘要中列出依赖版本变化
-#   4. gradle.properties 开启 configuration cache 与 build cache，并由 setup-gradle 加密缓存复用
+#   4. gradle.properties 开启 configuration cache 与 build cache：
+#      setup-gradle 缓存 Gradle User Home（含本地 build cache），actions/cache 缓存
+#      .gradle/configuration-cache（使用 GRADLE_ENCRYPTION_KEY 加密）
 #
 # 触发方式：
 #   - push 到所在分支（main 或 feat/coui-adaptation）时自动构建该分支
@@ -67,6 +69,16 @@ jobs:
           suffix=$(echo "$GITHUB_REF_NAME" | tr '/' '-')
           echo "suffix=$suffix" >> "$GITHUB_OUTPUT"
           echo "- 分支：\`$GITHUB_REF_NAME\`" >> "$GITHUB_STEP_SUMMARY"
+
+      # setup-gradle 只缓存 Gradle User Home（含本地 build cache）；项目内的
+      # .gradle/configuration-cache 需要单独缓存，内容由 GRADLE_ENCRYPTION_KEY 加密
+      - name: Cache Gradle configuration cache
+        uses: actions/cache@v6
+        with:
+          path: .gradle/configuration-cache
+          key: config-cache-${{ steps.branch.outputs.suffix }}-${{ hashFiles('build.gradle', 'app/build.gradle', 'settings.gradle', 'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            config-cache-${{ steps.branch.outputs.suffix }}-
 
       - name: Install Android SDK packages
         run: |

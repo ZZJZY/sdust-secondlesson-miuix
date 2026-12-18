@@ -36,7 +36,7 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
+import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 开发者选项里的自定义脚本：新增、编辑、删除并用 Rhino 运行。 */
@@ -126,7 +126,7 @@ class ScriptsActivity : BaseActivity() {
                         IconButton(onClick = {
                             if (editing) editing = false else finish()
                         }) {
-                            Icon(MiuixIcons.ChevronBackward, contentDescription = "返回")
+                            Icon(MiuixIcons.Symbol.ChevronBackward.asImageVector(), contentDescription = "返回")
                         }
                     },
                 )

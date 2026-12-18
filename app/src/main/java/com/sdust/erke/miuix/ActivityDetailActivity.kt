@@ -66,8 +66,8 @@ import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
-import top.yukonga.miuix.kmp.icon.extended.Refresh
+import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.io.File
@@ -258,7 +258,7 @@ class ActivityDetailActivity : BaseActivity() {
                     title = "活动详情",
                     navigationIcon = {
                         IconButton(onClick = { finish() }) {
-                            Icon(MiuixIcons.ChevronBackward, contentDescription = "返回")
+                            Icon(MiuixIcons.Symbol.ChevronBackward.asImageVector(), contentDescription = "返回")
                         }
                     },
                     actions = {
@@ -271,7 +271,7 @@ class ActivityDetailActivity : BaseActivity() {
                                 load()
                             }
                         }) {
-                            Icon(MiuixIcons.Refresh, contentDescription = "刷新")
+                            Icon(MiuixIcons.Symbol.Refresh.asImageVector(), contentDescription = "刷新")
                         }
                     },
                 )

@@ -38,7 +38,7 @@ import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
+import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -100,7 +100,7 @@ class NotificationActivity : BaseActivity() {
                     title = "消息中心",
                     navigationIcon = {
                         IconButton(onClick = { finish() }) {
-                            Icon(MiuixIcons.ChevronBackward, contentDescription = "返回")
+                            Icon(MiuixIcons.Symbol.ChevronBackward.asImageVector(), contentDescription = "返回")
                         }
                     },
                     actions = {

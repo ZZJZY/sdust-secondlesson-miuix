@@ -40,7 +40,7 @@ import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
+import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -177,7 +177,7 @@ class VpnLoginActivity : BaseActivity() {
                     title = "webVPN 登录（校外/流量）",
                     navigationIcon = {
                         IconButton(onClick = { finish() }) {
-                            Icon(MiuixIcons.ChevronBackward, contentDescription = "返回")
+                            Icon(MiuixIcons.Symbol.ChevronBackward.asImageVector(), contentDescription = "返回")
                         }
                     },
                 )

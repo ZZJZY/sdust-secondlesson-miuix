@@ -43,7 +43,7 @@ import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
+import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.net.HttpURLConnection
 import java.net.URL
@@ -222,7 +222,7 @@ class AboutActivity : BaseActivity() {
                     title = "关于",
                     navigationIcon = {
                         IconButton(onClick = { finish() }) {
-                            Icon(MiuixIcons.ChevronBackward, contentDescription = "返回")
+                            Icon(MiuixIcons.Symbol.ChevronBackward.asImageVector(), contentDescription = "返回")
                         }
                     },
                 )
@@ -426,7 +426,7 @@ class OssCreditsActivity : BaseActivity() {
                     title = "开源致谢",
                     navigationIcon = {
                         IconButton(onClick = { finish() }) {
-                            Icon(MiuixIcons.ChevronBackward, contentDescription = "返回")
+                            Icon(MiuixIcons.Symbol.ChevronBackward.asImageVector(), contentDescription = "返回")
                         }
                     },
                 )

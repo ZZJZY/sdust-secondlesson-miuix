@@ -64,8 +64,8 @@ import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ChevronForward
-import top.yukonga.miuix.kmp.icon.extended.Ok
+import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
+import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.ui.state.ToggleableState
@@ -189,7 +189,7 @@ fun DropdownFilterChip(
             )
             Spacer(Modifier.width(3.dp))
             Icon(
-                imageVector = MiuixIcons.ChevronForward,
+                imageVector = MiuixIcons.Symbol.ChevronForward.asImageVector(),
                 contentDescription = null,
                 tint = if (expanded) scheme.onPrimary else scheme.onSurfaceVariantSummary,
                 modifier = Modifier
@@ -357,7 +357,7 @@ fun LinkRow(title: String, summary: String? = null, onClick: () -> Unit) {
             }
         }
         Icon(
-            imageVector = MiuixIcons.ChevronForward,
+            imageVector = MiuixIcons.Symbol.ChevronForward.asImageVector(),
             contentDescription = null,
             tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
             modifier = Modifier.size(18.dp),
@@ -378,7 +378,7 @@ fun AccentDot(color: Color, selected: Boolean, onClick: () -> Unit) {
     ) {
         if (selected) {
             Icon(
-                imageVector = MiuixIcons.Ok,
+                imageVector = MiuixIcons.Symbol.Ok.asImageVector(),
                 contentDescription = "已选择",
                 tint = Color.White,
                 modifier = Modifier.size(18.dp),

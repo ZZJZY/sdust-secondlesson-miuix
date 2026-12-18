@@ -77,17 +77,14 @@ import top.yukonga.miuix.kmp.glass.GlassBottomSheet
 import top.yukonga.miuix.kmp.glass.GlassNavigationBar
 import top.yukonga.miuix.kmp.glass.GlassNavigationItem
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.Search
-import top.yukonga.miuix.kmp.icon.extended.Community
-import top.yukonga.miuix.kmp.icon.extended.Contacts
-import top.yukonga.miuix.kmp.icon.extended.Favorites
-import top.yukonga.miuix.kmp.icon.extended.FavoritesFill
-import top.yukonga.miuix.kmp.icon.extended.Messages
-import top.yukonga.miuix.kmp.icon.extended.Settings
-import top.yukonga.miuix.kmp.icon.extended.Tasks
-import top.yukonga.miuix.kmp.icon.glass.Community
-import top.yukonga.miuix.kmp.icon.glass.Contacts
-import top.yukonga.miuix.kmp.icon.glass.Tasks
+import top.yukonga.miuix.kmp.icon.symbol.Search
+import top.yukonga.miuix.kmp.icon.symbol.Community
+import top.yukonga.miuix.kmp.icon.symbol.Contacts
+import top.yukonga.miuix.kmp.icon.symbol.Favorites
+import top.yukonga.miuix.kmp.icon.symbol.FavoritesFill
+import top.yukonga.miuix.kmp.icon.symbol.Messages
+import top.yukonga.miuix.kmp.icon.symbol.Settings
+import top.yukonga.miuix.kmp.icon.symbol.Tasks
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -484,7 +481,7 @@ class MainActivity : BaseActivity() {
                             IconButton(onClick = {
                                 activity.startActivity(Intent(activity, NotificationActivity::class.java))
                             }) {
-                                Icon(MiuixIcons.Messages, contentDescription = "消息")
+                                Icon(MiuixIcons.Symbol.Messages.asImageVector(), contentDescription = "消息")
                             }
                             if (unread > 0) {
                                 Box(modifier = Modifier.align(Alignment.TopEnd)) {
@@ -493,7 +490,7 @@ class MainActivity : BaseActivity() {
                             }
                         }
                         IconButton(onClick = { showSettings = true }) {
-                            Icon(MiuixIcons.Settings, contentDescription = "设置")
+                            Icon(MiuixIcons.Symbol.Settings.asImageVector(), contentDescription = "设置")
                         }
                     },
                 )
@@ -504,19 +501,19 @@ class MainActivity : BaseActivity() {
                         NavigationBarItem(
                             selected = tab == 0,
                             onClick = { setTab(0) },
-                            icon = MiuixIcons.Tasks,
+                            icon = MiuixIcons.Symbol.Tasks.asImageVector(),
                             label = "我的活动",
                         )
                         NavigationBarItem(
                             selected = tab == 1,
                             onClick = { setTab(1) },
-                            icon = MiuixIcons.Community,
+                            icon = MiuixIcons.Symbol.Community.asImageVector(),
                             label = "活动广场",
                         )
                         NavigationBarItem(
                             selected = tab == 2,
                             onClick = { setTab(2) },
-                            icon = MiuixIcons.Contacts,
+                            icon = MiuixIcons.Symbol.Contacts.asImageVector(),
                             label = "我的",
                         )
                     }
@@ -632,9 +629,9 @@ class MainActivity : BaseActivity() {
                     if (glassUi) {
                         GlassNavigationBar(
                             items = listOf(
-                                GlassNavigationItem(MiuixIcons.Glass.Tasks, "我的活动"),
-                                GlassNavigationItem(MiuixIcons.Glass.Community, "活动广场"),
-                                GlassNavigationItem(MiuixIcons.Glass.Contacts, "我的"),
+                                GlassNavigationItem(MiuixIcons.Symbol.Tasks.asImageVector(), "我的活动"),
+                                GlassNavigationItem(MiuixIcons.Symbol.Community.asImageVector(), "活动广场"),
+                                GlassNavigationItem(MiuixIcons.Symbol.Contacts.asImageVector(), "我的"),
                             ),
                             selectedIndex = tab,
                             onSelect = { setTab(it) },
@@ -647,9 +644,9 @@ class MainActivity : BaseActivity() {
                     } else {
                         FloatingBottomBar(
                             items = listOf(
-                                BottomBarItem(MiuixIcons.Tasks, "我的活动"),
-                                BottomBarItem(MiuixIcons.Community, "活动广场"),
-                                BottomBarItem(MiuixIcons.Contacts, "我的"),
+                                BottomBarItem(MiuixIcons.Symbol.Tasks.asImageVector(), "我的活动"),
+                                BottomBarItem(MiuixIcons.Symbol.Community.asImageVector(), "活动广场"),
+                                BottomBarItem(MiuixIcons.Symbol.Contacts.asImageVector(), "我的"),
                             ),
                             selectedIndex = tab,
                             onSelect = { setTab(it) },
@@ -1116,7 +1113,7 @@ private fun ActivityPlazaTab(
                 onValueChange = onKeyword,
                 label = "搜索活动名称 / 种类…",
                 singleLine = true,
-                leadingIcon = { Icon(MiuixIcons.Basic.Search, contentDescription = null) },
+                leadingIcon = { Icon(MiuixIcons.Symbol.Search.asImageVector(), contentDescription = null) },
                 modifier = Modifier.fillMaxWidth(),
             )
             HorizontalChips {

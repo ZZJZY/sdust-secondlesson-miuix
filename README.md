@@ -9,12 +9,12 @@
 
 [![Release](https://img.shields.io/github/v/release/ZZJZY/sdust-secondlesson?label=release&color=0B8F6A)](https://github.com/ZZJZY/sdust-secondlesson/releases/latest)
 [![Stars](https://img.shields.io/github/stars/ZZJZY/sdust-secondlesson?label=stars&color=0B8F6A)](https://github.com/ZZJZY/sdust-secondlesson/stargazers)
-[![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
-[![Miuix](https://img.shields.io/badge/Miuix-0.9.5--rc02-FF6900)](https://github.com/compose-miuix-ui/miuix)
+[![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Miuix](https://img.shields.io/badge/Miuix-0.9.5--rc06-FF6900)](https://github.com/compose-miuix-ui/miuix)
 [![License](https://img.shields.io/github/license/ZZJZY/sdust-secondlesson?label=license)](LICENSE)
 
-[下载最新版](https://github.com/ZZJZY/sdust-secondlesson/releases/latest) · [下载预览版](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases/tag/v3.0.0) · [给它点个 Star](https://github.com/ZZJZY/sdust-secondlesson/stargazers) · [与原版的区别](#与原版的区别) · [构建](#构建) · [自定义脚本](docs/SCRIPTS.md)
+[下载最新版](https://github.com/ZZJZY/sdust-secondlesson/releases/latest) · [下载预览版](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases/tag/v3.0.1) · [给它点个 Star](https://github.com/ZZJZY/sdust-secondlesson/stargazers) · [与原版的区别](#与原版的区别) · [构建](#构建) · [自定义脚本](docs/SCRIPTS.md)
 
 </div>
 
@@ -67,7 +67,7 @@
 | 液态玻璃 | 无 | OS4 glass 材质（底栏 / 对话框 / 面板），设置内可开关 |
 | 包名 | `com.sdust.erke` | `com.sdust.erke.miuix`，可与原版共存 |
 | 业务逻辑 | Java | 保留 Java，按 Compose 结构重新组织 |
-| 构建工具链 | AGP 8.4.1 / Gradle 8 / compileSdk 34 | AGP 9.5.3 / Kotlin 2.4.21 / Gradle 9.9.3 / compileSdk 37.2 |
+| 构建工具链 | AGP 8.4.1 / Gradle 8 / compileSdk 34 | AGP 9.5.3 / Kotlin 2.5.0 / Gradle 9.9.4 / compileSdk 37.2 |
 | webVPN 附件 | 附件按直连地址加载，校外不可用 | 附件地址自动改写为 webVPN 路径，校外可用 |
 | 检查更新 | 无 | 关于页手动检查 GitHub Release，可查看日志并下载 |
 | 开发者工具 | 无 | 开发者选项与自定义 JavaScript 脚本 |
@@ -86,21 +86,21 @@
 
 ## 3.0 预览版（COUI）
 
-`feat/coui-adaptation` 分支正在开发 3.0 版本：新增 **COUI 2.1.0（ColorOS 17 风格）**，同一个 APK 内置 Miuix 与 COUI 双界面。
+`feat/coui-adaptation` 分支正在开发 3.0 版本：新增 **COUI 2.3.0（ColorOS 17 风格）**，同一个 APK 内置 Miuix 与 COUI 双界面。
 
 - 设置 → 外观与主题 → 界面风格，切换后重启生效
 - 自动模式：OPPO / realme / 一加默认 COUI，其他默认 MIUIX
 - COUI 使用 ColorOS 17 材质模糊，MIUIX 保留 OS4 液态玻璃
-- versionCode 50，同签名，可直接覆盖 2.x 安装
+- versionCode 51，同签名，可直接覆盖 2.x 安装
 
-> 3.0.0 为 **Pre-release**，COUI 组件库仍处实验阶段；日常使用建议下载 2.x 正式版。
+> 3.0.x 为 **Pre-release**，COUI 组件库仍处实验阶段；日常使用建议下载 2.x 正式版。
 
-[下载 3.0 预览版](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases/tag/v3.0.0)
+[下载 3.0 预览版](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases/tag/v3.0.1)
 
 ## 下载
 
 - **2.x 正式版**：[Releases 最新版](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases/latest)
-- **3.0 预览版（COUI）**：[v3.0.0](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases/tag/v3.0.0)，详见上方介绍
+- **3.0 预览版（COUI）**：[v3.0.1](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases/tag/v3.0.1)，详见上方介绍
 - 当前版本使用专用 release 签名；若曾安装 debug 签名版本，需要先卸载
 - 液态玻璃需要 Android 13+ 且支持 Runtime Shader，其他设备自动回退为普通样式
 
@@ -110,7 +110,7 @@
 
 - JDK 17
 - Android SDK Platform 37.2（配合 `compileSdkMinor 2`）与 Build-Tools 37.0.0
-- Gradle 9.6 及以上（本项目使用 9.9.3）
+- Gradle 9.6 及以上（本项目使用 9.9.4）
 
 ```bash
 # Debug
@@ -120,7 +120,7 @@ gradle assembleDebug      # app/build/outputs/apk/debug/app-debug.apk
 gradle assembleRelease    # app/build/outputs/apk/release/app-release.apk
 ```
 
-项目通过 `android.builtInKotlin=false` + `android.newDsl=false` 使用外部 Kotlin Gradle 插件 2.4.21（AGP 9 内置 Kotlin 版本较旧，无法读取 Miuix 的 2.4 字节码）。
+项目通过 `android.builtInKotlin=false` + `android.newDsl=false` 使用外部 Kotlin Gradle 插件 2.5.0（AGP 9 内置 Kotlin 版本较旧，无法读取 Miuix 的 2.5 字节码）。
 
 ### Release 签名
 
@@ -145,11 +145,11 @@ keyPassword=你的key密码
 
 ## 技术栈
 
-- Kotlin 2.4.21、Jetpack Compose（Compose Multiplatform 1.13.0-rc01）
-- Miuix 0.9.5-rc02：UI 组件、图标、Blur 与 Glass 材质
-- ZXing：签到二维码生成
-- Rhino：开发者选项中的 JavaScript 脚本引擎
-- AGP 9.5.3、Gradle 9.9.3、compileSdk 37.2、minSdk 24
+- Kotlin 2.5.0、Jetpack Compose（Miuix 0.9.5-rc06 内置 Compose 1.13.0）
+- Miuix 0.9.5-rc06：UI 组件、Symbol 图标、Blur 与 Glass 材质
+- ZXing 3.5.4：签到二维码生成
+- Rhino 1.9.3：开发者选项中的 JavaScript 脚本引擎
+- AGP 9.5.3、Gradle 9.9.4、compileSdk 37.2、minSdk 26
 
 ## 开源致谢
 

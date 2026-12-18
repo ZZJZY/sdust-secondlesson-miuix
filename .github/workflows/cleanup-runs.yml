@@ -1,0 +1,154 @@
+name: Cleanup old workflow runs
+
+# 一键清理历史运行记录：Actions 页面 → 本工作流 → Run workflow。
+# 默认保留每个工作流最近 5 次已完成的运行，其余运行记录连同其 artifact 一起删除。
+#
+# 可选输入：
+#   keep      - 每个工作流保留最近多少次已完成运行（默认 5，0 表示删除全部已完成运行）
+#   workflow  - 只清理指定工作流文件名（如 build-latest.yml）；all 表示全部工作流
+#   dry_run   - 仅预览将删除的运行，不实际删除
+
+on:
+  workflow_dispatch:
+    inputs:
+      keep:
+        description: '每个工作流保留最近多少次已完成运行'
+        required: false
+        default: '5'
+        type: string
+      workflow:
+        description: '要清理的工作流文件名（如 build-latest.yml），all 表示全部'
+        required: false
+        default: 'all'
+        type: string
+      dry_run:
+        description: '仅预览将删除的运行，不实际删除'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: cleanup-workflow-runs
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    name: Cleanup old runs
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Delete old runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          KEEP: ${{ inputs.keep }}
+          TARGET_WORKFLOW: ${{ inputs.workflow }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+
+          if ! [[ "$KEEP" =~ ^[0-9]+$ ]]; then
+            echo "::error::keep 必须是非负整数，收到：$KEEP"
+            exit 1
+          fi
+          [ -z "$TARGET_WORKFLOW" ] && TARGET_WORKFLOW="all"
+
+          if [ "$DRY_RUN" = "true" ]; then
+            MODE_TEXT="预览（dry run，不实际删除）"
+            DELETE_COL="将删除"
+          else
+            MODE_TEXT="实际删除"
+            DELETE_COL="已删除"
+          fi
+
+          {
+            echo "### 工作流运行记录清理"
+            echo ""
+            echo "- 模式：$MODE_TEXT"
+            echo "- 每个工作流保留最近 **$KEEP** 次已完成运行"
+            echo "- 目标工作流：\`$TARGET_WORKFLOW\`"
+            echo ""
+            echo "| 工作流 | 保留 | $DELETE_COL | 失败 |"
+            echo "| --- | ---: | ---: | ---: |"
+          } > "$RUNNER_TEMP/cleanup.md"
+
+          workflows=$(gh api "repos/$REPO/actions/workflows?per_page=100" --paginate \
+            --jq '.workflows[] | [.path, .name] | @tsv')
+
+          found_target=0
+          total_deleted=0
+          total_failed=0
+
+          while IFS=$'\t' read -r wf_path wf_name; do
+            if [ -z "$wf_path" ]; then
+              continue
+            fi
+            wf_file=$(basename "$wf_path")
+            if [ "$TARGET_WORKFLOW" != "all" ] && [ "$wf_file" != "$TARGET_WORKFLOW" ] && [ "$wf_path" != "$TARGET_WORKFLOW" ]; then
+              continue
+            fi
+            found_target=1
+
+            # 只处理已完成的运行（进行中/排队中的保留），按创建时间从新到旧排序
+            if ! runs=$(gh api "repos/$REPO/actions/workflows/$wf_file/runs?per_page=100" --paginate \
+              --jq '.workflow_runs[] | select(.status == "completed") | [.id, .created_at, .conclusion, .event, .head_branch, (.display_title // "")] | @tsv' \
+              | sort -t $'\t' -k2,2r); then
+              echo "::warning::获取工作流 $wf_file 的运行记录失败"
+              echo "| $wf_file ($wf_name) | 0 | 0 | 1 |" >> "$RUNNER_TEMP/cleanup.md"
+              total_failed=$((total_failed + 1))
+              continue
+            fi
+
+            kept=0
+            deleted=0
+            failed=0
+
+            while IFS=$'\t' read -r run_id created_at conclusion event branch title; do
+              if [ -z "$run_id" ]; then
+                continue
+              fi
+              if [ "$kept" -lt "$KEEP" ]; then
+                kept=$((kept + 1))
+                continue
+              fi
+              if [ "$DRY_RUN" = "true" ]; then
+                echo "[dry-run] 将删除 run $run_id ($created_at, $event, $branch, $conclusion) $title"
+                deleted=$((deleted + 1))
+              elif gh api -X DELETE "repos/$REPO/actions/runs/$run_id" > /dev/null 2>&1; then
+                echo "已删除 run $run_id ($created_at, $event, $branch, $conclusion)"
+                deleted=$((deleted + 1))
+              else
+                echo "::warning::删除 run $run_id 失败"
+                failed=$((failed + 1))
+              fi
+            done <<< "$runs"
+
+            total_deleted=$((total_deleted + deleted))
+            total_failed=$((total_failed + failed))
+            echo "| $wf_file ($wf_name) | $kept | $deleted | $failed |" >> "$RUNNER_TEMP/cleanup.md"
+          done <<< "$workflows"
+
+          if [ "$found_target" -eq 0 ]; then
+            echo "::error::未找到工作流：$TARGET_WORKFLOW"
+            exit 1
+          fi
+
+          {
+            echo ""
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "共将删除 **$total_deleted** 条运行记录（预览模式，未实际删除）。"
+            else
+              echo "共删除 **$total_deleted** 条运行记录，失败 **$total_failed** 条。"
+            fi
+          } >> "$RUNNER_TEMP/cleanup.md"
+
+          cat "$RUNNER_TEMP/cleanup.md"
+          cat "$RUNNER_TEMP/cleanup.md" >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$total_failed" -gt 0 ]; then
+            exit 1
+          fi

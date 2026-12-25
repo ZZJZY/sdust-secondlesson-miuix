@@ -1,15 +1,14 @@
 name: Build with latest dependencies
 
-# 每次运行只构建触发它的当前分支（main 为 2.x Miuix，feat/coui-adaptation 为 3.x COUI）：
+# 每次运行只构建触发它的当前分支（main 为 3.x 双界面正式线）：
 #   1. 从 Maven 元数据查询各依赖的最新版本，就地改写 build.gradle / app/build.gradle
-#   2. 编译当前分支（两个分支各自运行自己的本工作流，互不重复构建）
+#   2. 编译当前分支
 #   3. 上传 APK 作为 workflow artifact，并在运行摘要中列出依赖版本变化
 #
 # 触发方式：
 #   - push 到所在分支（main 或 feat/coui-adaptation）时自动构建该分支
 #   - 手动 Run workflow 时选择要构建的分支
-#   - 定时任务由 GitHub 在默认分支（main）上触发，因此每周自动构建 main；
-#     coui 分支可通过手动选择分支触发或 push 触发
+#   - 定时任务由 GitHub 在默认分支（main）上触发，因此每周自动构建 main
 #
 # 可选签名 Secrets（不配置时只构建 debug APK；配置后额外构建已签名 release APK）：
 #   KEYSTORE_BASE64    - keystore/erke-release.jks 的 base64（`base64 -w0 keystore/erke-release.jks`）

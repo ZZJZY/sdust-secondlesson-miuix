@@ -7,7 +7,7 @@
 山东科技大学「第二课堂」平台的第三方 Android 客户端
 Jetpack Compose 重写，Miuix（HyperOS）与 COUI（ColorOS 17）双界面可切换
 
-[![Release](https://img.shields.io/github/v/release/ZZJZY/sdust-secondlesson-miuix?label=release&color=0B8F6A&include_prereleases)](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases)
+[![Release](https://img.shields.io/github/v/release/ZZJZY/sdust-secondlesson-miuix?label=release&color=0B8F6A)](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases)
 [![Stars](https://img.shields.io/github/stars/ZZJZY/sdust-secondlesson-miuix?label=stars&color=0B8F6A)](https://github.com/ZZJZY/sdust-secondlesson-miuix/stargazers)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
@@ -15,7 +15,7 @@ Jetpack Compose 重写，Miuix（HyperOS）与 COUI（ColorOS 17）双界面可�
 [![COUI](https://img.shields.io/badge/COUI-2.3.0-FF6A00)](https://github.com/suqi8/COUI)
 [![License](https://img.shields.io/github/license/ZZJZY/sdust-secondlesson-miuix?label=license)](LICENSE)
 
-[下载 3.0.1 预览版](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases/tag/v3.0.1) · [给它点个 Star](https://github.com/ZZJZY/sdust-secondlesson-miuix/stargazers) · [与原版的区别](#与原版的区别) · [构建](#构建) · [自定义脚本](docs/SCRIPTS.md)
+[下载 3.1.0](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases/tag/v3.1.0) · [给它点个 Star](https://github.com/ZZJZY/sdust-secondlesson-miuix/stargazers) · [与原版的区别](#与原版的区别) · [构建](#构建) · [自定义脚本](docs/SCRIPTS.md)
 
 </div>
 
@@ -25,7 +25,7 @@ Jetpack Compose 重写，Miuix（HyperOS）与 COUI（ColorOS 17）双界面可�
 
 二课助手用于查询和报名山东科技大学「第二课堂」活动，并提供签到码、学时统计、活动收藏等便捷功能。
 
-本分支在 Miuix 版基础上加入 **COUI 2.3.0（ColorOS 17 风格）**：同一个 APK 内置 Miuix 与 COUI 两套组件库，可在设置中切换，重启生效。**3.0.x 为预览版（Pre-release）**，2.x 稳定线仍从 `main` 分支发布。
+本项目在 Miuix 版基础上加入 **COUI 2.3.0（ColorOS 17 风格）**：同一个 APK 内置 Miuix 与 COUI 两套组件库，可在设置中切换，重启生效。3.x 双界面版为当前正式主线，从 `main` 分支发布。
 
 应用包名为 `com.sdust.erke.miuix`，可与原版二课助手同时安装。
 
@@ -100,9 +100,9 @@ Jetpack Compose 重写，Miuix（HyperOS）与 COUI（ColorOS 17）双界面可�
 
 ## 下载
 
-- **3.0.1 预览版（Pre-release）**：[v3.0.1](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases/tag/v3.0.1)，资产 `erke-miuix-3.0.1-release.apk`
-- **2.x 稳定版**：从 `main` 分支发布，见 [Releases](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases)
-- versionCode 51，可直接覆盖 2.x 安装（使用同一 release 签名）
+- **3.1.0 正式版**：[v3.1.0](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases/tag/v3.1.0)，资产 `erke-miuix-3.1.0-release.apk`
+- 2.x 及 3.0.x 历史版本见 [Releases](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases)
+- versionCode 52，可直接覆盖 2.x 与 3.0.x 安装（使用同一 release 签名）
 - 材质模糊需要 Android 13+ 且支持 Runtime Shader，不支持的设备自动回退为不透明样式
 - 若曾安装 debug 签名版本，需要先卸载
 
@@ -143,8 +143,8 @@ keyPassword=你的key密码
 
 | 分支 | 内容 |
 | --- | --- |
-| `main` | 2.x Miuix 稳定线 |
-| `feat/coui-adaptation` | 3.x 双界面（COUI 预览），当前分支 |
+| `main` | 3.x 双界面（Miuix / COUI）正式线 |
+| `feat/coui-adaptation` | 3.x 双界面开发分支，已合并入 `main` |
 | `main-legacy` | 原 UI 版本（AGP 8 / XML）的最后一版，仅保留 |
 | `miuix-refactor` | Miuix 重构开发分支 |
 

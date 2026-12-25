@@ -874,6 +874,14 @@ class MainActivity : BaseActivity() {
                                         activity.startActivity(Intent(activity, ScriptsActivity::class.java))
                                     },
                                 )
+                                LinkRow(
+                                    title = "导出所有活动（JSON）",
+                                    summary = "抓取活动广场全部活动与详情，保存为 JSON 文件",
+                                    onClick = {
+                                        showSettings = false
+                                        activity.startActivity(Intent(activity, ExportActivity::class.java))
+                                    },
+                                )
                             }
                             LinkRow(
                                 title = "关于",

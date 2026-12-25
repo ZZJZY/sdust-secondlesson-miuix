@@ -237,14 +237,19 @@ public class Api {
     }
 
     public JSONArray listActivities(String status) throws Exception {
+        JSONObject data = listActivitiesData(status, 1, 200);
+        JSONArray arr = data.optJSONArray("list");
+        return arr == null ? new JSONArray() : arr;
+    }
+
+    public JSONObject listActivitiesData(String status, int pageNum, int pageSize) throws Exception {
         JSONObject p = new JSONObject();
-        p.put("pageNum", 1); p.put("pageSize", 200); p.put("sortType", 1);
+        p.put("pageNum", pageNum); p.put("pageSize", pageSize); p.put("sortType", 1);
         p.put("status", status); p.put("fieldType", "activity_iseErollment"); p.put("keyWord", "switch");
         JSONObject r = apiGet("page/activity/list", p);
         if (r.optInt("code", -1) != 0) throw new IOException(r.optString("msg"));
         JSONObject data = r.optJSONObject("data");
-        JSONArray arr = data == null ? null : data.optJSONArray("list");
-        return arr == null ? new JSONArray() : arr;
+        return data == null ? new JSONObject() : data;
     }
 
     public JSONObject detail(int id) throws Exception {

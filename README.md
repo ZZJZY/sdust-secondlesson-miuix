@@ -15,7 +15,7 @@ Jetpack Compose 重写，Miuix（HyperOS）与 COUI（ColorOS 17）双界面可�
 [![COUI](https://img.shields.io/badge/COUI-2.3.0-FF6A00)](https://github.com/suqi8/COUI)
 [![License](https://img.shields.io/github/license/ZZJZY/sdust-secondlesson-miuix?label=license)](LICENSE)
 
-[下载 3.1.0](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases/tag/v3.1.0) · [给它点个 Star](https://github.com/ZZJZY/sdust-secondlesson-miuix/stargazers) · [与原版的区别](#与原版的区别) · [构建](#构建) · [自定义脚本](docs/SCRIPTS.md)
+[下载 3.1.1](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases/tag/v3.1.1) · [给它点个 Star](https://github.com/ZZJZY/sdust-secondlesson-miuix/stargazers) · [与原版的区别](#与原版的区别) · [构建](#构建) · [自定义脚本](docs/SCRIPTS.md)
 
 </div>
 
@@ -47,7 +47,7 @@ Jetpack Compose 重写，Miuix（HyperOS）与 COUI（ColorOS 17）双界面可�
 - 活动附件在 webVPN 模式下自动改写地址并携带会话，校外也可预览、下载
 
 **活动**
-- 活动广场：关键词、种类、状态、学院、学时、时间范围筛选与排序
+- 活动广场：关键词、种类、状态、学院、学时、时间范围筛选与排序；单选「思想政治与道德修养」时可过滤限定到班级的团日活动/团课（置灰并排到列表末尾）
 - 活动详情：完整信息、报名/活动时间倒计时、刷新、附件预览与下载
 - 报名、取消报名（可填原因），报名结果通知与应用内消息中心
 - 本地收藏活动，收藏列表随账号保存在本机
@@ -68,7 +68,7 @@ Jetpack Compose 重写，Miuix（HyperOS）与 COUI（ColorOS 17）双界面可�
 
 **实用工具**
 - 关于页手动检查更新：从 GitHub Release 获取最新版本，展示更新日志并下载 APK
-- 开发者选项：关于页连点版本号 7 次解锁，可启用自定义 JavaScript 脚本，详见 [docs/SCRIPTS.md](docs/SCRIPTS.md)
+- 开发者选项：关于页连点版本号 7 次解锁，可启用自定义 JavaScript 脚本（详见 [docs/SCRIPTS.md](docs/SCRIPTS.md)），并可将活动广场全部活动与详情导出为 JSON 文件
 
 ## 与原版的区别
 
@@ -100,9 +100,9 @@ Jetpack Compose 重写，Miuix（HyperOS）与 COUI（ColorOS 17）双界面可�
 
 ## 下载
 
-- **3.1.0 正式版**：[v3.1.0](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases/tag/v3.1.0)，资产 `erke-miuix-3.1.0-release.apk`
-- 2.x 及 3.0.x 历史版本见 [Releases](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases)
-- versionCode 52，可直接覆盖 2.x 与 3.0.x 安装（使用同一 release 签名）
+- **3.1.1 正式版**：[v3.1.1](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases/tag/v3.1.1)，资产 `erke-miuix-3.1.1-release.apk`
+- 2.x、3.0.x 及 3.1.0 历史版本见 [Releases](https://github.com/ZZJZY/sdust-secondlesson-miuix/releases)
+- versionCode 53，可直接覆盖 2.x 与 3.0.x / 3.1.0 安装（使用同一 release 签名）
 - 材质模糊需要 Android 13+ 且支持 Runtime Shader，不支持的设备自动回退为不透明样式
 - 若曾安装 debug 签名版本，需要先卸载
 

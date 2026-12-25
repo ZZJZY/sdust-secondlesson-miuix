@@ -149,6 +149,7 @@ class MainActivity : BaseActivity() {
         var fHours by remember { mutableStateOf<Set<String>>(emptySet()) }
         var sort by remember { mutableIntStateOf(0) }
         var timeFilter by remember { mutableIntStateOf(0) }
+        var hideClassLimited by remember { mutableStateOf(false) }
 
         var showSettings by remember { mutableStateOf(false) }
         var showVpnPrompt by remember { mutableStateOf(false) }
@@ -471,8 +472,8 @@ class MainActivity : BaseActivity() {
             onDispose { activity.lifecycle.removeObserver(observer) }
         }
 
-        val filtered = remember(allActivities, keyword, fClass, fStatus, fOrg, fHours, sort, timeFilter) {
-            filterActivities(allActivities, keyword, fClass, fStatus, fOrg, fHours, sort, timeFilter)
+        val filtered = remember(allActivities, keyword, fClass, fStatus, fOrg, fHours, sort, timeFilter, hideClassLimited) {
+            filterActivities(allActivities, keyword, fClass, fStatus, fOrg, fHours, sort, timeFilter, hideClassLimited)
         }
         val classOptions = remember(allActivities) { allActivities.distinctOf("classifyName") }
         val orgOptions = remember(allActivities) { allActivities.distinctOf("organizationName") }
@@ -605,6 +606,8 @@ class MainActivity : BaseActivity() {
                                 onSortChange = { sort = it },
                                 time = timeFilter,
                                 onTimeChange = { timeFilter = it },
+                                hideClassLimited = hideClassLimited,
+                                onToggleHideClassLimited = { hideClassLimited = !hideClassLimited },
                                 onReset = {
                                     keyword = ""
                                     fClass = emptySet()
@@ -613,6 +616,7 @@ class MainActivity : BaseActivity() {
                                     fHours = emptySet()
                                     sort = 0
                                     timeFilter = 0
+                                    hideClassLimited = false
                                 },
                                 selectedStatuses = fStatus,
                                 onToggleStatus = { v ->
@@ -1087,6 +1091,8 @@ private fun ActivityPlazaTab(
     onSortChange: (Int) -> Unit,
     time: Int,
     onTimeChange: (Int) -> Unit,
+    hideClassLimited: Boolean,
+    onToggleHideClassLimited: () -> Unit,
     onReset: () -> Unit,
     selectedStatuses: Set<Int>,
     onToggleStatus: (Int) -> Unit,
@@ -1220,6 +1226,7 @@ private fun ActivityPlazaTab(
                 vals.forEachIndexed { i, v ->
                     FilterChip(labels[i], selected = selectedStatuses.contains(v), onClick = { onToggleStatus(v) })
                 }
+                FilterChip("隐藏班级限定", selected = hideClassLimited, onClick = onToggleHideClassLimited)
             }
             AppText(
                 text = "筛选结果 ${filtered.size} / 全部 $total",
@@ -1481,6 +1488,7 @@ private fun filterActivities(
     hours: Set<String>,
     sort: Int,
     time: Int,
+    hideClassLimited: Boolean = false,
 ): List<JSONObject> {
     val kw = keyword.lowercase()
     val out = ArrayList<JSONObject>()
@@ -1491,6 +1499,7 @@ private fun filterActivities(
         if (statuses.isNotEmpty() && !statuses.contains(o.optInt("activityStatus"))) continue
         if (orgs.isNotEmpty() && !orgs.contains(o.optString("organizationName"))) continue
         if (hours.isNotEmpty() && !hours.contains(o.optString("hours").trim())) continue
+        if (hideClassLimited && ClassLimitedFilter.isClassLimited(o)) continue
         if (time > 0) {
             val rg = timeRange(time)
             val st = o.optLong("startTime")

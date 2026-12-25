@@ -43,6 +43,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -472,8 +473,19 @@ class MainActivity : BaseActivity() {
             onDispose { activity.lifecycle.removeObserver(observer) }
         }
 
-        val filtered = remember(allActivities, keyword, fClass, fStatus, fOrg, fHours, sort, timeFilter, hideClassLimited) {
-            filterActivities(allActivities, keyword, fClass, fStatus, fOrg, fHours, sort, timeFilter, hideClassLimited)
+        val classOnlySelected = fClass.size == 1 && fClass.contains(ClassLimitedFilter.TARGET_CLASSIFY)
+        LaunchedEffect(classOnlySelected) {
+            if (!classOnlySelected) hideClassLimited = false
+        }
+        val filtered = remember(allActivities, keyword, fClass, fStatus, fOrg, fHours, sort, timeFilter) {
+            filterActivities(allActivities, keyword, fClass, fStatus, fOrg, fHours, sort, timeFilter)
+        }
+        val applyClassFilter = hideClassLimited && classOnlySelected
+        val visibleActivities = remember(filtered, applyClassFilter) {
+            if (applyClassFilter) filtered.filterNot { ClassLimitedFilter.isClassLimited(it) } else filtered
+        }
+        val filteredOutActivities = remember(filtered, applyClassFilter) {
+            if (applyClassFilter) filtered.filter { ClassLimitedFilter.isClassLimited(it) } else emptyList()
         }
         val classOptions = remember(allActivities) { allActivities.distinctOf("classifyName") }
         val orgOptions = remember(allActivities) { allActivities.distinctOf("organizationName") }
@@ -578,7 +590,8 @@ class MainActivity : BaseActivity() {
                                 onCancel = { cancelTarget = it },
                             )
                             1 -> ActivityPlazaTab(
-                                filtered = filtered,
+                                filtered = visibleActivities,
+                                filteredOut = filteredOutActivities,
                                 total = allActivities.size,
                                 bottomInset = if (floatNav) 92.dp else 0.dp,
                                 keyword = keyword,
@@ -1070,6 +1083,7 @@ private fun MyActivityCard(
 @Composable
 private fun ActivityPlazaTab(
     filtered: List<JSONObject>,
+    filteredOut: List<JSONObject>,
     total: Int,
     bottomInset: androidx.compose.ui.unit.Dp,
     keyword: String,
@@ -1221,15 +1235,18 @@ private fun ActivityPlazaTab(
                 })
             }
             HorizontalChips {
+                if (selectedClasses.size == 1 && selectedClasses.contains(ClassLimitedFilter.TARGET_CLASSIFY)) {
+                    FilterChip("过滤班级限定", selected = hideClassLimited, onClick = onToggleHideClassLimited)
+                }
                 val vals = intArrayOf(4, 5, 6, 7, 8)
                 val labels = arrayOf("报名未开始", "报名中", "待开始", "进行中", "已结束")
                 vals.forEachIndexed { i, v ->
                     FilterChip(labels[i], selected = selectedStatuses.contains(v), onClick = { onToggleStatus(v) })
                 }
-                FilterChip("隐藏班级限定", selected = hideClassLimited, onClick = onToggleHideClassLimited)
             }
             AppText(
-                text = "筛选结果 ${filtered.size} / 全部 $total",
+                text = if (filteredOut.isEmpty()) "筛选结果 ${filtered.size} / 全部 $total"
+                else "筛选结果 ${filtered.size} / 全部 $total（已过滤 ${filteredOut.size}）",
                 style = AppDesign.textStyles.footnote1,
                 color = AppDesign.colorScheme.onSurfaceVariantSummary,
                 modifier = Modifier.padding(bottom = 6.dp),
@@ -1242,10 +1259,21 @@ private fun ActivityPlazaTab(
             contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 14.dp + bottomInset),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            if (filtered.isEmpty()) {
+            if (filtered.isEmpty() && filteredOut.isEmpty()) {
                 item { EmptyHint("没有符合条件的活动，试试调整筛选") }
             } else {
                 items(filtered) { o -> ActivityCard(o, onOpen, onEnroll) }
+                if (filteredOut.isNotEmpty()) {
+                    item {
+                        AppText(
+                            text = "已过滤的班级限定活动（${filteredOut.size}）",
+                            style = AppDesign.textStyles.footnote1,
+                            color = AppDesign.colorScheme.onSurfaceVariantSummary,
+                            modifier = Modifier.padding(top = 6.dp, bottom = 2.dp),
+                        )
+                    }
+                    items(filteredOut) { o -> ActivityCard(o, onOpen, onEnroll, filteredOut = true) }
+                }
             }
         }
     }
@@ -1256,11 +1284,15 @@ private fun ActivityCard(
     o: JSONObject,
     onOpen: (Int, String) -> Unit,
     onEnroll: (JSONObject) -> Unit,
+    filteredOut: Boolean = false,
 ) {
     val st = o.optInt("activityStatus")
     val id = o.optInt("id")
     val name = o.optString("name")
-    AppCard(modifier = Modifier.fillMaxWidth(), onClick = { onOpen(id, name) }) {
+    AppCard(
+        modifier = Modifier.fillMaxWidth().alpha(if (filteredOut) 0.55f else 1f),
+        onClick = { onOpen(id, name) },
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             AppText(
                 text = name,
@@ -1270,7 +1302,11 @@ private fun ActivityCard(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            StatusPill(statusName(st), statusColor(st))
+            if (filteredOut) {
+                StatusPill("已过滤", Color(0xFF9E9E9E))
+            } else {
+                StatusPill(statusName(st), statusColor(st))
+            }
         }
         MetaText(
             "种类：${o.optString("classifyName")}\n" +
@@ -1280,8 +1316,10 @@ private fun ActivityCard(
                 "活动：${fmt(o.optLong("startTime"))} ~ ${fmt(o.optLong("endTime"))}"
         )
         QuotaBar(o.optInt("enrollCount"), o.optInt("peopleLimit"))
-        ActionButtonRow {
-            ActionButton("立即抢", { onEnroll(o) }, primary = true)
+        if (!filteredOut) {
+            ActionButtonRow {
+                ActionButton("立即抢", { onEnroll(o) }, primary = true)
+            }
         }
     }
 }
@@ -1488,7 +1526,6 @@ private fun filterActivities(
     hours: Set<String>,
     sort: Int,
     time: Int,
-    hideClassLimited: Boolean = false,
 ): List<JSONObject> {
     val kw = keyword.lowercase()
     val out = ArrayList<JSONObject>()
@@ -1499,7 +1536,6 @@ private fun filterActivities(
         if (statuses.isNotEmpty() && !statuses.contains(o.optInt("activityStatus"))) continue
         if (orgs.isNotEmpty() && !orgs.contains(o.optString("organizationName"))) continue
         if (hours.isNotEmpty() && !hours.contains(o.optString("hours").trim())) continue
-        if (hideClassLimited && ClassLimitedFilter.isClassLimited(o)) continue
         if (time > 0) {
             val rg = timeRange(time)
             val st = o.optLong("startTime")

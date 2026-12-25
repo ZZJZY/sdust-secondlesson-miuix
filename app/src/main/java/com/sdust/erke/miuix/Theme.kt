@@ -4,11 +4,16 @@ import android.app.Activity
 import android.content.SharedPreferences
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.theme.ColorSchemeMode
+import io.github.suqi8.coui.kmp.theme.ThemeController
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.darkColorScheme
 import top.yukonga.miuix.kmp.theme.lightColorScheme
@@ -60,36 +65,51 @@ val ACCENT_OPTIONS = listOf(
 
 @Composable
 fun AppTheme(dark: Boolean, accent: Int, content: @Composable () -> Unit) {
-    val colors = remember(dark, accent) {
-        AppLog.i("Theme: dark=$dark accent=#${Integer.toHexString(accent)}")
-        val a = Color(accent)
-        if (dark) {
-            darkColorScheme(
-                primary = a,
-                primaryVariant = a,
-                primaryContainer = a,
-                onPrimaryContainer = Color.White,
-                tertiaryContainer = a.copy(alpha = 0.20f),
-                onTertiaryContainer = a,
-                disabledPrimary = a.copy(alpha = 0.35f),
-                disabledPrimaryButton = a.copy(alpha = 0.35f),
-                sliderKeyPointForeground = a,
-            )
+    val context = LocalContext.current
+    val style = remember { currentUiStyle(context) }
+    CompositionLocalProvider(LocalUiStyle provides style) {
+        if (style == UiStyle.COUI) {
+            val controller = remember(dark, accent) {
+                AppLog.i("Theme: style=COUI dark=$dark accent=#${Integer.toHexString(accent)}")
+                ThemeController(
+                    colorSchemeMode = if (dark) ColorSchemeMode.MonetDark else ColorSchemeMode.MonetLight,
+                    keyColor = Color(accent),
+                )
+            }
+            COUITheme(controller = controller, content = content)
         } else {
-            lightColorScheme(
-                primary = a,
-                primaryVariant = a,
-                primaryContainer = a,
-                onPrimaryContainer = Color.White,
-                tertiaryContainer = a.copy(alpha = 0.12f),
-                onTertiaryContainer = a,
-                disabledPrimary = a.copy(alpha = 0.35f),
-                disabledPrimaryButton = a.copy(alpha = 0.35f),
-                sliderKeyPointForeground = a,
-            )
+            val colors = remember(dark, accent) {
+                AppLog.i("Theme: style=MIUIX dark=$dark accent=#${Integer.toHexString(accent)}")
+                val a = Color(accent)
+                if (dark) {
+                    darkColorScheme(
+                        primary = a,
+                        primaryVariant = a,
+                        primaryContainer = a,
+                        onPrimaryContainer = Color.White,
+                        tertiaryContainer = a.copy(alpha = 0.20f),
+                        onTertiaryContainer = a,
+                        disabledPrimary = a.copy(alpha = 0.35f),
+                        disabledPrimaryButton = a.copy(alpha = 0.35f),
+                        sliderKeyPointForeground = a,
+                    )
+                } else {
+                    lightColorScheme(
+                        primary = a,
+                        primaryVariant = a,
+                        primaryContainer = a,
+                        onPrimaryContainer = Color.White,
+                        tertiaryContainer = a.copy(alpha = 0.12f),
+                        onTertiaryContainer = a,
+                        disabledPrimary = a.copy(alpha = 0.35f),
+                        disabledPrimaryButton = a.copy(alpha = 0.35f),
+                        sliderKeyPointForeground = a,
+                    )
+                }
+            }
+            MiuixTheme(colors = colors, content = content)
         }
     }
-    MiuixTheme(colors = colors, content = content)
 }
 
 @Composable

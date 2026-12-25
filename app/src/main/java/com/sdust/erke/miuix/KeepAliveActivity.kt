@@ -41,8 +41,6 @@ import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -190,18 +188,18 @@ class KeepAliveActivity : BaseActivity() {
 
         BackHandler { finish() }
 
-        Scaffold(
+        AppScaffold(
             topBar = {
-                SmallTopAppBar(
+                AppTopBar(
                     title = "后台保活设置",
                     navigationIcon = {
-                        IconButton(onClick = { finish() }) {
-                            Icon(MiuixIcons.Symbol.ChevronBackward.asImageVector(), contentDescription = "返回")
+                        AppIconButton(onClick = { finish() }) {
+                            AppIcon(AppIcons.chevronBackward, contentDescription = "返回")
                         }
                     },
                 )
             },
-            containerColor = MiuixTheme.colorScheme.surface,
+            containerColor = AppDesign.colorScheme.surface,
         ) { padding ->
             LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),
@@ -209,12 +207,12 @@ class KeepAliveActivity : BaseActivity() {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 item {
-                    Text(
+                    AppText(
                         text = "为保证「报名结果通知」等在被切到后台、锁屏、清理内存后仍能正常弹出，" +
                             "请把下面几项都打开。国产手机（小米/华为/OPPO/vivo 等）系统会限制后台，" +
                             "通常还需要手动允许“自启动/后台运行”，并在最近任务里锁定本应用。",
-                        style = MiuixTheme.textStyles.body2,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        style = AppDesign.textStyles.body2,
+                        color = AppDesign.colorScheme.onSurfaceVariantSummary,
                     )
                 }
 
@@ -265,27 +263,27 @@ class KeepAliveActivity : BaseActivity() {
                 }
 
                 item {
-                    Text(
+                    AppText(
                         text = vendorHint(),
-                        style = MiuixTheme.textStyles.footnote1,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        style = AppDesign.textStyles.footnote1,
+                        color = AppDesign.colorScheme.onSurfaceVariantSummary,
                         modifier = Modifier.padding(top = 6.dp),
                     )
                 }
                 item {
-                    Button(
+                    AppButton(
                         onClick = { openAppDetails() },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("打开本应用设置（自启动/权限/通知都在这里）")
+                        AppText("打开本应用设置（自启动/权限/通知都在这里）")
                     }
                 }
                 item {
-                    Text(
+                    AppText(
                         text = "提示：不同品牌路径不一致，本页只能帮你一键打开系统对应页面；" +
                             "“自启动/后台运行/锁定后台”需要你在系统设置里手动允许。",
-                        style = MiuixTheme.textStyles.footnote2,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        style = AppDesign.textStyles.footnote2,
+                        color = AppDesign.colorScheme.onSurfaceVariantSummary,
                     )
                 }
             }
@@ -303,27 +301,27 @@ class KeepAliveActivity : BaseActivity() {
     ) {
         AppCard(modifier = Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
+                AppText(
                     text = title,
-                    style = MiuixTheme.textStyles.body1,
+                    style = AppDesign.textStyles.body1,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
                 )
                 val (label, color) = when (state) {
-                    1 -> "✔ 已开启" to MiuixTheme.colorScheme.primary
+                    1 -> "✔ 已开启" to AppDesign.colorScheme.primary
                     0 -> "✘ 未开启" to androidx.compose.ui.graphics.Color(0xFFE6882F)
-                    else -> "需手动" to MiuixTheme.colorScheme.onSurfaceVariantSummary
+                    else -> "需手动" to AppDesign.colorScheme.onSurfaceVariantSummary
                 }
-                Text(text = label, style = MiuixTheme.textStyles.footnote1, color = color)
+                AppText(text = label, style = AppDesign.textStyles.footnote1, color = color)
             }
-            Text(
+            AppText(
                 text = status,
-                style = MiuixTheme.textStyles.footnote1,
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                style = AppDesign.textStyles.footnote1,
+                color = AppDesign.colorScheme.onSurfaceVariantSummary,
                 modifier = Modifier.padding(top = 4.dp),
             )
             if (actionText != null && onAction != null) {
-                TextButton(
+                AppTextButton(
                     text = actionText,
                     onClick = onAction,
                     modifier = Modifier.padding(top = 6.dp),
@@ -334,21 +332,20 @@ class KeepAliveActivity : BaseActivity() {
 
     /** 按品牌给出“自启动/后台运行”的具体路径。 */
     private fun vendorHint(): String {
-        val m = (Build.MANUFACTURER ?: "").lowercase()
-        val brandLine = when {
-            m.contains("xiaomi") || m.contains("redmi") || m.contains("poco") ->
+        val brandLine = when (vendorGroup()) {
+            VendorGroup.XIAOMI ->
                 "小米/Redmi：设置→应用设置→应用管理→二课助手→自启动 打开；省电策略→无限制；最近任务里下拉卡片锁定。"
-            m.contains("huawei") || m.contains("honor") ->
+            VendorGroup.HUAWEI ->
                 "华为/荣耀：手机管家→应用启动管理→找到二课助手→关闭“自动管理”→勾选 自启动/关联启动/后台活动。"
-            m.contains("oppo") || m.contains("realme") || m.contains("oneplus") ->
+            VendorGroup.OPPO ->
                 "OPPO/realme/一加：设置→电池→应用耗电管理→二课助手→允许后台运行；设置→应用管理→自启动 打开。"
-            m.contains("vivo") || m.contains("iqoo") ->
+            VendorGroup.VIVO ->
                 "vivo/iQOO：设置→电池→后台耗电管理→二课助手→允许后台高耗电；i管家→应用管理→自启动/后台运行 打开。"
-            m.contains("meizu") ->
+            VendorGroup.MEIZU ->
                 "魅族：手机管家→权限管理→后台管理→二课助手→允许后台运行；设置→应用管理→自启动 打开。"
-            else ->
+            VendorGroup.OTHER ->
                 "通用：设置→应用→二课助手→电池→选择“不限制/允许后台活动”；再在系统的“自启动管理”里允许本应用。"
         }
-        return "【${Build.MANUFACTURER ?: "本机"}】$brandLine"
+        return "【${manufacturerName()}】$brandLine"
     }
 }

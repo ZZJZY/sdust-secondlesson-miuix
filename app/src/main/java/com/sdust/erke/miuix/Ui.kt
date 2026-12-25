@@ -47,34 +47,27 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.Checkbox
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
-import top.yukonga.miuix.kmp.basic.RadioButton
-import top.yukonga.miuix.kmp.basic.Switch
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.glass.GlassDialog
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
-import top.yukonga.miuix.kmp.icon.symbol.Ok
-import top.yukonga.miuix.kmp.overlay.OverlayDialog
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.ui.state.ToggleableState
+import io.github.suqi8.coui.kmp.blur.LayerBackdrop as CouiBackdrop
+import io.github.suqi8.coui.kmp.blur.MaterialBlurDefaults
+import io.github.suqi8.coui.kmp.blur.couiMaterialBlur
+import io.github.suqi8.coui.kmp.overlay.OverlayDialog as CouiOverlayDialog
+import top.yukonga.miuix.kmp.blur.Backdrop as MiuixBackdrop
+import top.yukonga.miuix.kmp.glass.GlassDialog
+import top.yukonga.miuix.kmp.overlay.OverlayDialog as MiuixOverlayDialog
 
-/** 当前页面录制的背景图层；为 null 时玻璃组件回退为不透明底色。 */
-val LocalGlassBackdrop = staticCompositionLocalOf<Backdrop?> { null }
+/** 当前页面录制的背景图层；为 null 时材质效果回退为不透明底色。 */
+val LocalMiuixBackdrop = staticCompositionLocalOf<MiuixBackdrop?> { null }
 
-/** 是否启用液态玻璃；关闭后对话框、底部面板和悬浮底栏回退到非玻璃样式。 */
-val LocalGlassEnabled = staticCompositionLocalOf { true }
+/** COUI 材质模糊使用的背景图层。 */
+val LocalCouiBackdrop = staticCompositionLocalOf<CouiBackdrop?> { null }
+
+/** 是否启用材质效果：MIUIX 走 OS4 玻璃，COUI 走材质模糊。 */
+val LocalMaterialEffects = staticCompositionLocalOf { true }
 
 // ---------------- 基础展示组件 ----------------
 
@@ -86,7 +79,7 @@ fun StatusPill(text: String, color: Color) {
             .background(color)
             .padding(horizontal = 9.dp, vertical = 2.dp),
     ) {
-        Text(
+        AppText(
             text = text,
             color = Color.White,
             fontSize = 11.sp,
@@ -97,31 +90,31 @@ fun StatusPill(text: String, color: Color) {
 
 @Composable
 fun SectionTitle(text: String) {
-    Text(
+    AppText(
         text = text,
-        style = MiuixTheme.textStyles.body1,
+        style = AppDesign.textStyles.body1,
         fontWeight = FontWeight.Bold,
-        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+        color = AppDesign.colorScheme.onSurfaceVariantSummary,
         modifier = Modifier.padding(start = 2.dp, top = 8.dp, bottom = 2.dp),
     )
 }
 
 @Composable
 fun EmptyHint(text: String, modifier: Modifier = Modifier) {
-    Text(
+    AppText(
         text = text,
-        style = MiuixTheme.textStyles.body2,
-        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+        style = AppDesign.textStyles.body2,
+        color = AppDesign.colorScheme.onSurfaceVariantSummary,
         modifier = modifier.padding(horizontal = 4.dp, vertical = 18.dp),
     )
 }
 
 @Composable
 fun MetaText(text: String, modifier: Modifier = Modifier) {
-    Text(
+    AppText(
         text = text,
-        style = MiuixTheme.textStyles.body2,
-        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+        style = AppDesign.textStyles.body2,
+        color = AppDesign.colorScheme.onSurfaceVariantSummary,
         modifier = modifier.padding(top = 6.dp),
     )
 }
@@ -134,19 +127,19 @@ fun HeaderRow(title: String, onRefresh: () -> Unit) {
             .padding(top = 4.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
+        AppText(
             text = title,
-            style = MiuixTheme.textStyles.title3,
+            style = AppDesign.textStyles.title3,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.weight(1f),
         )
-        TextButton(text = "刷新", onClick = onRefresh)
+        AppTextButton(text = "刷新", onClick = onRefresh)
     }
 }
 
 @Composable
 fun FilterChip(label: String, selected: Boolean = false, onClick: () -> Unit) {
-    val scheme = MiuixTheme.colorScheme
+    val scheme = AppDesign.colorScheme
     Box(
         modifier = Modifier
             .padding(end = 8.dp)
@@ -155,7 +148,7 @@ fun FilterChip(label: String, selected: Boolean = false, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp),
     ) {
-        Text(
+        AppText(
             text = label,
             fontSize = 12.sp,
             color = if (selected) scheme.onPrimary else scheme.onSurface,
@@ -171,7 +164,7 @@ fun DropdownFilterChip(
     onExpandedChange: (Boolean) -> Unit,
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
-    val scheme = MiuixTheme.colorScheme
+    val scheme = AppDesign.colorScheme
     val gapPx = with(LocalDensity.current) { 6.dp.roundToPx() }
     Box(modifier = Modifier.padding(end = 8.dp)) {
         Row(
@@ -182,14 +175,14 @@ fun DropdownFilterChip(
                 .padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
+            AppText(
                 text = label,
                 fontSize = 12.sp,
                 color = if (expanded) scheme.onPrimary else scheme.onSurface,
             )
             Spacer(Modifier.width(3.dp))
-            Icon(
-                imageVector = MiuixIcons.Symbol.ChevronForward.asImageVector(),
+            AppIcon(
+                imageVector = AppIcons.chevronForward,
                 contentDescription = null,
                 tint = if (expanded) scheme.onPrimary else scheme.onSurfaceVariantSummary,
                 modifier = Modifier
@@ -203,7 +196,7 @@ fun DropdownFilterChip(
                 onDismissRequest = { onExpandedChange(false) },
                 properties = PopupProperties(focusable = true),
             ) {
-                Card(
+                AppCardBase(
                     modifier = Modifier
                         .widthIn(min = 240.dp, max = 320.dp)
                         .shadow(12.dp, RoundedCornerShape(16.dp), clip = false),
@@ -246,14 +239,14 @@ fun CheckOption(text: String, checked: Boolean, onToggle: () -> Unit) {
             .padding(vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Checkbox(
+        AppCheckbox(
             state = if (checked) ToggleableState.On else ToggleableState.Off,
             onClick = onToggle,
         )
         Spacer(Modifier.width(8.dp))
-        Text(
+        AppText(
             text = text,
-            style = MiuixTheme.textStyles.body2,
+            style = AppDesign.textStyles.body2,
             maxLines = 2,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         )
@@ -269,9 +262,9 @@ fun RadioOption(text: String, selected: Boolean, onClick: () -> Unit) {
             .padding(vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RadioButton(selected = selected, onClick = onClick)
+        AppRadioButton(selected = selected, onClick = onClick)
         Spacer(Modifier.width(8.dp))
-        Text(text = text, style = MiuixTheme.textStyles.body2)
+        AppText(text = text, style = AppDesign.textStyles.body2)
     }
 }
 
@@ -279,12 +272,12 @@ fun RadioOption(text: String, selected: Boolean, onClick: () -> Unit) {
 fun QuotaBar(count: Int, max: Int) {
     if (max <= 0) return
     Column(modifier = Modifier.padding(top = 6.dp)) {
-        Text(
+        AppText(
             text = "已报 $count / 上限 $max",
-            style = MiuixTheme.textStyles.footnote1,
-            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+            style = AppDesign.textStyles.footnote1,
+            color = AppDesign.colorScheme.onSurfaceVariantSummary,
         )
-        LinearProgressIndicator(
+        AppLinearProgress(
             progress = count.coerceIn(0, max).toFloat() / max.toFloat(),
             modifier = Modifier
                 .fillMaxWidth()
@@ -295,7 +288,7 @@ fun QuotaBar(count: Int, max: Int) {
 
 @Composable
 fun FractionBar(fraction: Double) {
-    LinearProgressIndicator(
+    AppLinearProgress(
         progress = fraction.coerceIn(0.0, 1.0).toFloat(),
         modifier = Modifier
             .fillMaxWidth()
@@ -312,7 +305,7 @@ fun BadgeDot(count: Int) {
             .background(Color(0xFFE53935))
             .padding(horizontal = 5.dp, vertical = 1.dp),
     ) {
-        Text(
+        AppText(
             text = if (count > 99) "99+" else count.toString(),
             color = Color.White,
             fontSize = 9.sp,
@@ -331,8 +324,8 @@ fun SwitchRow(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Uni
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = title, style = MiuixTheme.textStyles.body1, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        AppText(text = title, style = AppDesign.textStyles.body1, modifier = Modifier.weight(1f))
+        AppSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 
@@ -346,20 +339,20 @@ fun LinkRow(title: String, summary: String? = null, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MiuixTheme.textStyles.body1)
+            AppText(text = title, style = AppDesign.textStyles.body1)
             if (summary != null) {
-                Text(
+                AppText(
                     text = summary,
-                    style = MiuixTheme.textStyles.footnote1,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    style = AppDesign.textStyles.footnote1,
+                    color = AppDesign.colorScheme.onSurfaceVariantSummary,
                     modifier = Modifier.padding(top = 2.dp),
                 )
             }
         }
-        Icon(
-            imageVector = MiuixIcons.Symbol.ChevronForward.asImageVector(),
+        AppIcon(
+            imageVector = AppIcons.chevronForward,
             contentDescription = null,
-            tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+            tint = AppDesign.colorScheme.onSurfaceVariantSummary,
             modifier = Modifier.size(18.dp),
         )
     }
@@ -377,8 +370,8 @@ fun AccentDot(color: Color, selected: Boolean, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         if (selected) {
-            Icon(
-                imageVector = MiuixIcons.Symbol.Ok.asImageVector(),
+            AppIcon(
+                imageVector = AppIcons.ok,
                 contentDescription = "已选择",
                 tint = Color.White,
                 modifier = Modifier.size(18.dp),
@@ -397,17 +390,51 @@ internal fun DialogContainer(
     onDismissRequest: () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    if (LocalGlassEnabled.current) {
+    if (isCouiStyle()) {
+        val backdrop = LocalCouiBackdrop.current
+        val blur = LocalMaterialEffects.current && backdrop != null
+        // COUI 的 OverlayDialog 内容槽不带内边距，按迁移指南补 24dp 左右/底部。
+        val paddedContent: @Composable () -> Unit = {
+            Column(
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
+            ) {
+                content()
+            }
+        }
+        if (blur) {
+            CouiOverlayDialog(
+                show = show,
+                title = title,
+                summary = summary,
+                backgroundColor = Color.Transparent,
+                backgroundModifier = Modifier.couiMaterialBlur(
+                    backdrop!!,
+                    MaterialBlurDefaults.dialog(AppDesign.colorScheme.background.luminance() < 0.5f),
+                ),
+                materialStroke = true,
+                onDismissRequest = onDismissRequest,
+                content = paddedContent,
+            )
+        } else {
+            CouiOverlayDialog(
+                show = show,
+                title = title,
+                summary = summary,
+                onDismissRequest = onDismissRequest,
+                content = paddedContent,
+            )
+        }
+    } else if (LocalMaterialEffects.current) {
         GlassDialog(
             show = show,
-            backdrop = LocalGlassBackdrop.current,
+            backdrop = LocalMiuixBackdrop.current,
             title = title,
             summary = summary,
             onDismissRequest = onDismissRequest,
             content = content,
         )
     } else {
-        OverlayDialog(
+        MiuixOverlayDialog(
             show = show,
             title = title,
             summary = summary,
@@ -437,9 +464,9 @@ fun ConfirmDialog(
                 .padding(top = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            TextButton(text = dismissText, onClick = onDismiss, modifier = Modifier.weight(1f))
-            Button(onClick = onConfirm, modifier = Modifier.weight(1f)) {
-                Text(confirmText)
+            AppTextButton(text = dismissText, onClick = onDismiss, modifier = Modifier.weight(1f))
+            AppButton(onClick = onConfirm, modifier = Modifier.weight(1f)) {
+                AppText(confirmText)
             }
         }
     }
@@ -450,7 +477,7 @@ fun MessageDialog(show: Boolean, title: String, message: String, onDismiss: () -
     if (!show) return
     DialogContainer(show, title, message, onDismiss) {
         Row(modifier = Modifier.fillMaxWidth().padding(top = 14.dp)) {
-            TextButton(text = "关闭", onClick = onDismiss, modifier = Modifier.weight(1f))
+            AppTextButton(text = "关闭", onClick = onDismiss, modifier = Modifier.weight(1f))
         }
     }
 }
@@ -474,7 +501,7 @@ fun ReasonDialog(
         onConfirm = { onConfirm(reason.trim()) },
         onDismiss = onDismiss,
         extra = {
-            TextField(
+            AppTextField(
                 value = reason,
                 onValueChange = { reason = it },
                 label = "取消原因（可留空）",
@@ -512,12 +539,12 @@ fun MultiSelectDialog(
                         .padding(vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Checkbox(
+                    AppCheckbox(
                         state = if (checked) ToggleableState.On else ToggleableState.Off,
                         onClick = { onToggle(option, !checked) },
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text(text = option, style = MiuixTheme.textStyles.body1)
+                    AppText(text = option, style = AppDesign.textStyles.body1)
                 }
             }
         }
@@ -527,8 +554,8 @@ fun MultiSelectDialog(
                 .padding(top = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            TextButton(text = "取消", onClick = onDismiss, modifier = Modifier.weight(1f))
-            Button(onClick = onConfirm, modifier = Modifier.weight(1f)) { Text("确定") }
+            AppTextButton(text = "取消", onClick = onDismiss, modifier = Modifier.weight(1f))
+            AppButton(onClick = onConfirm, modifier = Modifier.weight(1f)) { AppText("确定") }
         }
     }
 }
@@ -558,14 +585,14 @@ fun SingleSelectDialog(
                         .padding(vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    RadioButton(selected = index == selectedIndex, onClick = { onSelect(index) })
+                    AppRadioButton(selected = index == selectedIndex, onClick = { onSelect(index) })
                     Spacer(Modifier.width(8.dp))
-                    Text(text = option, style = MiuixTheme.textStyles.body1)
+                    AppText(text = option, style = AppDesign.textStyles.body1)
                 }
             }
         }
         Row(modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
-            TextButton(text = "取消", onClick = onDismiss, modifier = Modifier.weight(1f))
+            AppTextButton(text = "取消", onClick = onDismiss, modifier = Modifier.weight(1f))
         }
     }
 }
@@ -588,7 +615,7 @@ fun CenteredTopBar(
     title: String,
     subtitle: String = "",
     modifier: Modifier = Modifier,
-    containerColor: Color = MiuixTheme.colorScheme.surface,
+    containerColor: Color = AppDesign.colorScheme.surface,
     actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {},
 ) {
     Box(
@@ -604,19 +631,19 @@ fun CenteredTopBar(
                 .padding(horizontal = 72.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
+            AppText(
                 text = title,
-                style = MiuixTheme.textStyles.title3,
+                style = AppDesign.textStyles.title3,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
             if (subtitle.isNotEmpty()) {
-                Text(
+                AppText(
                     text = subtitle,
-                    style = MiuixTheme.textStyles.footnote1,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    style = AppDesign.textStyles.footnote1,
+                    color = AppDesign.colorScheme.onSurfaceVariantSummary,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -642,16 +669,16 @@ fun ActionButton(
     primary: Boolean = false,
     enabled: Boolean = true,
 ) {
-    Button(
+    AppButton(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
         minWidth = 0.dp,
         minHeight = 40.dp,
         insideMargin = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
-        colors = if (primary) ButtonDefaults.buttonColorsPrimary() else ButtonDefaults.buttonColors(),
+        primary = primary,
     ) {
-        Text(
+        AppText(
             text = text,
             maxLines = 1,
             softWrap = false,
@@ -685,25 +712,29 @@ fun FloatingBottomBar(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    containerColor: Color = MiuixTheme.colorScheme.surfaceContainer,
+    containerColor: Color = AppDesign.colorScheme.surfaceContainer,
     overlayModifier: Modifier = Modifier,
 ) {
-    val scheme = MiuixTheme.colorScheme
+    val scheme = AppDesign.colorScheme
     val shape = RoundedCornerShape(28.dp)
     Box(
         modifier = modifier.padding(horizontal = 18.dp, vertical = 12.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(overlayModifier)
-                .shadow(8.dp, shape, clip = false)
-                .clip(shape)
-                .background(containerColor)
-                .border(1.dp, scheme.outline.copy(alpha = 0.35f), shape)
-                .padding(horizontal = 8.dp, vertical = 6.dp),
-        ) {
-            Row(modifier = Modifier.fillMaxWidth()) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .shadow(8.dp, shape, clip = false)
+                    .clip(shape)
+                    .then(overlayModifier)
+                    .background(containerColor)
+                    .border(1.dp, scheme.outline.copy(alpha = 0.35f), shape),
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+            ) {
                 items.forEachIndexed { index, item ->
                     val selected = index == selectedIndex
                     Column(
@@ -715,13 +746,13 @@ fun FloatingBottomBar(
                             .padding(vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Icon(
+                        AppIcon(
                             imageVector = item.icon,
                             contentDescription = item.label,
                             tint = if (selected) scheme.primary else scheme.onSurfaceVariantSummary,
                             modifier = Modifier.size(24.dp),
                         )
-                        Text(
+                        AppText(
                             text = item.label,
                             fontSize = 10.sp,
                             maxLines = 1,
@@ -744,7 +775,7 @@ fun AppCard(
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
     if (onClick != null || onLongPress != null) {
-        Card(
+        AppCardBase(
             modifier = modifier.fillMaxWidth(),
             insideMargin = contentPadding,
             onClick = onClick,
@@ -752,7 +783,7 @@ fun AppCard(
             content = content,
         )
     } else {
-        Card(
+        AppCardBase(
             modifier = modifier.fillMaxWidth(),
             insideMargin = contentPadding,
             content = content,

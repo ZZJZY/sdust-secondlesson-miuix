@@ -21,8 +21,8 @@ android {
         applicationId "com.sdust.erke.miuix"
         minSdk 26
         targetSdk 34
-        versionCode 36
-        versionName "2.5.5"
+        versionCode 51
+        versionName "3.0.1"
     }
 
     signingConfigs {
@@ -68,6 +68,9 @@ dependencies {
     implementation 'top.yukonga.miuix.kmp:miuix-icons-symbol-android:0.9.5-rc06'
     implementation 'top.yukonga.miuix.kmp:miuix-blur-android:0.9.5-rc06'
     implementation 'top.yukonga.miuix.kmp:miuix-glass-android:0.9.5-rc06'
+    implementation 'io.github.suqi8.coui.kmp:coui-ui-android:2.3.0'
+    implementation 'io.github.suqi8.coui.kmp:coui-icons-android:2.3.0'
+    implementation 'io.github.suqi8.coui.kmp:coui-blur-android:2.3.0'
     implementation 'com.google.zxing:core:3.5.4'
     implementation 'org.mozilla:rhino:1.9.3'
 }

@@ -53,8 +53,6 @@ import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 独立登录页：本地有登录信息则自动登录，失败或未登录才展示登录表单。 */
@@ -279,7 +277,7 @@ class LoginActivity : BaseActivity() {
         if (backAccountId != null) {
             BackHandler { backToPreviousAccount() }
         }
-        Scaffold(containerColor = MiuixTheme.colorScheme.background) { padding ->
+        AppScaffold(containerColor = AppDesign.colorScheme.background) { padding ->
             Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             Column(
                 modifier = Modifier
@@ -293,10 +291,10 @@ class LoginActivity : BaseActivity() {
                     modifier = Modifier
                         .size(76.dp)
                         .clip(CircleShape)
-                        .background(MiuixTheme.colorScheme.primary),
+                        .background(AppDesign.colorScheme.primary),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(
+                    AppText(
                         text = "二课",
                         color = Color.White,
                         fontSize = 22.sp,
@@ -304,21 +302,21 @@ class LoginActivity : BaseActivity() {
                     )
                 }
                 Spacer(Modifier.height(14.dp))
-                Text(
+                AppText(
                     text = "二课助手",
-                    style = MiuixTheme.textStyles.title1,
+                    style = AppDesign.textStyles.title1,
                     fontWeight = FontWeight.Bold,
-                    color = MiuixTheme.colorScheme.primary,
+                    color = AppDesign.colorScheme.primary,
                 )
-                Text(
+                AppText(
                     text = "山东科技大学 · 第二课堂",
-                    style = MiuixTheme.textStyles.footnote1,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    style = AppDesign.textStyles.footnote1,
+                    color = AppDesign.colorScheme.onSurfaceVariantSummary,
                     modifier = Modifier.padding(top = 4.dp, bottom = 18.dp),
                 )
 
                 AppCard(modifier = Modifier.fillMaxWidth()) {
-                    TextField(
+                    AppTextField(
                         value = user,
                         onValueChange = { user = it },
                         label = "学号",
@@ -328,7 +326,7 @@ class LoginActivity : BaseActivity() {
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(Modifier.height(10.dp))
-                    TextField(
+                    AppTextField(
                         value = pwd,
                         onValueChange = { pwd = it },
                         label = "统一身份认证密码",
@@ -339,18 +337,18 @@ class LoginActivity : BaseActivity() {
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(Modifier.height(16.dp))
-                    Button(
+                    AppButton(
                         onClick = { doLogin() },
                         enabled = !busy,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text(if (busy) "请稍候…" else "登 录")
+                        AppText(if (busy) "请稍候…" else "登 录")
                     }
                     if (status.isNotEmpty()) {
-                        Text(
+                        AppText(
                             text = status,
-                            style = MiuixTheme.textStyles.footnote1,
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            style = AppDesign.textStyles.footnote1,
+                            color = AppDesign.colorScheme.onSurfaceVariantSummary,
                             textAlign = TextAlign.Center,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -359,21 +357,21 @@ class LoginActivity : BaseActivity() {
                     }
                 }
 
-                Text(
+                AppText(
                     text = "校外 / 手机流量访问：请先在上方输入学号和密码。登录时如需 webVPN 会弹出提示，按提示登录即可。",
-                    style = MiuixTheme.textStyles.footnote1,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    style = AppDesign.textStyles.footnote1,
+                    color = AppDesign.colorScheme.onSurfaceVariantSummary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 16.dp),
                 )
-                Text(
+                AppText(
                     text = vpnStatus,
-                    style = MiuixTheme.textStyles.footnote2,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    style = AppDesign.textStyles.footnote2,
+                    color = AppDesign.colorScheme.onSurfaceVariantSummary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 10.dp),
                 )
-                TextButton(
+                AppTextButton(
                     text = "查看调试 / 崩溃日志",
                     onClick = {
                         startActivity(Intent(this@LoginActivity, LogViewActivity::class.java))
@@ -382,13 +380,13 @@ class LoginActivity : BaseActivity() {
                 )
             }
             if (backAccountId != null) {
-                IconButton(
+                AppIconButton(
                     onClick = { backToPreviousAccount() },
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(8.dp),
                 ) {
-                    Icon(MiuixIcons.Symbol.ChevronBackward.asImageVector(), contentDescription = "返回原账号")
+                    AppIcon(AppIcons.chevronBackward, contentDescription = "返回原账号")
                 }
             }
             }

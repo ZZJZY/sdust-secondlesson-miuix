@@ -32,8 +32,6 @@ import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 实验性多账号切换页：账号注册表与数据快照见 [Accounts]。 */
@@ -109,18 +107,18 @@ class AccountsActivity : BaseActivity() {
             if (wasCurrent) restart()
         }
 
-        Scaffold(
+        AppScaffold(
             topBar = {
-                SmallTopAppBar(
+                AppTopBar(
                     title = "账号切换",
                     navigationIcon = {
-                        IconButton(onClick = { finish() }) {
-                            Icon(MiuixIcons.Symbol.ChevronBackward.asImageVector(), contentDescription = "返回")
+                        AppIconButton(onClick = { finish() }) {
+                            AppIcon(AppIcons.chevronBackward, contentDescription = "返回")
                         }
                     },
                 )
             },
-            containerColor = MiuixTheme.colorScheme.surface,
+            containerColor = AppDesign.colorScheme.surface,
         ) { padding ->
             Box(modifier = Modifier.fillMaxSize()) {
                 Column(
@@ -131,10 +129,10 @@ class AccountsActivity : BaseActivity() {
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Text(
+                    AppText(
                         text = "实验性功能：每个账号独立保存登录状态、webVPN 会话、消息与本地收藏。点击账号切换。",
-                        style = MiuixTheme.textStyles.footnote1,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        style = AppDesign.textStyles.footnote1,
+                        color = AppDesign.colorScheme.onSurfaceVariantSummary,
                         modifier = Modifier.padding(horizontal = 2.dp),
                     )
                     accounts.forEachIndexed { index, id ->
@@ -150,31 +148,31 @@ class AccountsActivity : BaseActivity() {
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(
+                                        AppText(
                                             text = Accounts.label(activity, id),
-                                            style = MiuixTheme.textStyles.body1,
+                                            style = AppDesign.textStyles.body1,
                                             fontWeight = FontWeight.Bold,
                                             maxLines = 1,
                                         )
                                         if (isPrimary) {
-                                            Text(
+                                            AppText(
                                                 text = "主账号",
-                                                style = MiuixTheme.textStyles.footnote2,
-                                                color = MiuixTheme.colorScheme.primary,
+                                                style = AppDesign.textStyles.footnote2,
+                                                color = AppDesign.colorScheme.primary,
                                                 modifier = Modifier.padding(start = 8.dp),
                                             )
                                         }
                                     }
-                                    Text(
+                                    AppText(
                                         text = when {
                                             isCurrent && isPrimary -> "当前账号 · 启动默认"
                                             isCurrent -> "当前账号"
                                             isPrimary -> "主账号 · 点击切换"
                                             else -> "账号 ${index + 1} · 点击切换"
                                         },
-                                        style = MiuixTheme.textStyles.footnote1,
-                                        color = if (isCurrent) MiuixTheme.colorScheme.primary
-                                        else MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                        style = AppDesign.textStyles.footnote1,
+                                        color = if (isCurrent) AppDesign.colorScheme.primary
+                                        else AppDesign.colorScheme.onSurfaceVariantSummary,
                                         modifier = Modifier.padding(top = 4.dp),
                                     )
                                 }
@@ -184,14 +182,14 @@ class AccountsActivity : BaseActivity() {
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 if (!isPrimary) {
-                                    TextButton(
+                                    AppTextButton(
                                         text = "设为主账号",
                                         onClick = { makePrimary(id) },
                                         modifier = Modifier.weight(1f),
                                     )
                                 }
                                 if (accounts.size > 1) {
-                                    TextButton(
+                                    AppTextButton(
                                         text = "删除账号",
                                         onClick = { deleteTarget = id },
                                         modifier = Modifier.weight(1f),
@@ -200,13 +198,13 @@ class AccountsActivity : BaseActivity() {
                             }
                         }
                     }
-                    Button(onClick = { addAccount() }, modifier = Modifier.fillMaxWidth()) {
-                        Text("添加账号")
+                    AppButton(onClick = { addAccount() }, modifier = Modifier.fillMaxWidth()) {
+                        AppText("添加账号")
                     }
-                    Text(
+                    AppText(
                         text = "添加账号会打开登录页，用新的学号登录即可；登录页左上角可返回原账号。主账号会在每次应用冷启动时自动进入。",
-                        style = MiuixTheme.textStyles.footnote2,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        style = AppDesign.textStyles.footnote2,
+                        color = AppDesign.colorScheme.onSurfaceVariantSummary,
                         modifier = Modifier.padding(horizontal = 2.dp, vertical = 4.dp),
                     )
                 }

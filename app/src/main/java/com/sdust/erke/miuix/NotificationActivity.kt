@@ -37,8 +37,6 @@ import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -94,24 +92,24 @@ class NotificationActivity : BaseActivity() {
             }
         }
 
-        Scaffold(
+        AppScaffold(
             topBar = {
-                SmallTopAppBar(
+                AppTopBar(
                     title = "消息中心",
                     navigationIcon = {
-                        IconButton(onClick = { finish() }) {
-                            Icon(MiuixIcons.Symbol.ChevronBackward.asImageVector(), contentDescription = "返回")
+                        AppIconButton(onClick = { finish() }) {
+                            AppIcon(AppIcons.chevronBackward, contentDescription = "返回")
                         }
                     },
                     actions = {
-                        TextButton(text = "清空", onClick = {
+                        AppTextButton(text = "清空", onClick = {
                             Notify.clear(activity)
                             version++
                         })
                     },
                 )
             },
-            containerColor = MiuixTheme.colorScheme.surface,
+            containerColor = AppDesign.colorScheme.surface,
         ) { padding ->
             Box(modifier = Modifier.fillMaxSize().padding(padding)) {
                 LazyColumn(
@@ -145,22 +143,22 @@ class NotificationActivity : BaseActivity() {
                 }
             } else null,
         ) {
-            Text(
+            AppText(
                 text = o.optString("t"),
-                style = MiuixTheme.textStyles.body1,
+                style = AppDesign.textStyles.body1,
                 fontWeight = FontWeight.Bold,
             )
-            Text(
+            AppText(
                 text = o.optString("m"),
-                style = MiuixTheme.textStyles.body2,
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                style = AppDesign.textStyles.body2,
+                color = AppDesign.colorScheme.onSurfaceVariantSummary,
                 modifier = Modifier.padding(top = 6.dp),
             )
             Row(modifier = Modifier.padding(top = 6.dp)) {
-                Text(
+                AppText(
                     text = df.format(Date(ts)),
-                    style = MiuixTheme.textStyles.footnote2,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    style = AppDesign.textStyles.footnote2,
+                    color = AppDesign.colorScheme.onSurfaceVariantSummary,
                 )
             }
         }

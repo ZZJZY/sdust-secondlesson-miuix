@@ -70,21 +70,20 @@ import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import androidx.compose.ui.graphics.luminance
+import io.github.suqi8.coui.kmp.blur.MaterialBlurDefaults
+import io.github.suqi8.coui.kmp.blur.couiMaterialBlur
+import io.github.suqi8.coui.kmp.blur.layerBackdrop as couiLayerBackdrop
+import io.github.suqi8.coui.kmp.blur.rememberLayerBackdrop as couiRememberLayerBackdrop
+import io.github.suqi8.coui.kmp.overlay.OverlayBottomSheet as CouiOverlayBottomSheet
+import io.github.suqi8.coui.kmp.shader.isRuntimeShaderSupported as couiShaderSupported
+import top.yukonga.miuix.kmp.blur.layerBackdrop as miuixLayerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop as miuixRememberLayerBackdrop
 import top.yukonga.miuix.kmp.blur.textureBlur
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
 import top.yukonga.miuix.kmp.glass.GlassNavigationBar
 import top.yukonga.miuix.kmp.glass.GlassNavigationItem
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Search
-import top.yukonga.miuix.kmp.icon.symbol.Community
-import top.yukonga.miuix.kmp.icon.symbol.Contacts
-import top.yukonga.miuix.kmp.icon.symbol.Favorites
-import top.yukonga.miuix.kmp.icon.symbol.FavoritesFill
-import top.yukonga.miuix.kmp.icon.symbol.Messages
-import top.yukonga.miuix.kmp.icon.symbol.Settings
-import top.yukonga.miuix.kmp.icon.symbol.Tasks
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported as miuixShaderSupported
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -152,7 +151,6 @@ class MainActivity : BaseActivity() {
         var timeFilter by remember { mutableIntStateOf(0) }
 
         var showSettings by remember { mutableStateOf(false) }
-        var showThemeMode by remember { mutableStateOf(false) }
         var showVpnPrompt by remember { mutableStateOf(false) }
         var showKeepAlivePrompt by remember { mutableStateOf(false) }
         var enrollTarget by remember { mutableStateOf<JSONObject?>(null) }
@@ -164,13 +162,26 @@ class MainActivity : BaseActivity() {
         var blurBars by remember { mutableStateOf(sp.getBoolean("blur_bars", true)) }
         var glassUi by remember { mutableStateOf(sp.getBoolean("glass_ui", true)) }
 
-        val glassCapable = remember { Build.VERSION.SDK_INT >= 33 && isRuntimeShaderSupported() }
-        val useBlur = !glassUi && blurBars && floatNav && Build.VERSION.SDK_INT >= 33
-        val glassBackdrop = if (glassCapable || useBlur) rememberLayerBackdrop() else null
-        val barBlurModifier = if (useBlur && glassBackdrop != null) {
-            Modifier.textureBlur(glassBackdrop, RoundedCornerShape(28.dp), blurRadius = 55f)
-        } else {
-            Modifier
+        val coui = isCouiStyle()
+        val shaderCapable = remember {
+            Build.VERSION.SDK_INT >= 33 &&
+                if (coui) couiShaderSupported() else miuixShaderSupported()
+        }
+        val useBlur = !coui && !glassUi && blurBars && floatNav && Build.VERSION.SDK_INT >= 33
+        val effectsNeeded = (glassUi || useBlur) && shaderCapable
+        val miuixBackdrop = if (!coui && effectsNeeded) miuixRememberLayerBackdrop() else null
+        val couiBackdrop = if (coui && effectsNeeded) couiRememberLayerBackdrop() else null
+        val barBlurModifier = when {
+            !floatNav -> Modifier
+            coui && glassUi && couiBackdrop != null ->
+                Modifier.couiMaterialBlur(
+                    couiBackdrop,
+                    MaterialBlurDefaults.bottomSheet(AppDesign.colorScheme.background.luminance() < 0.5f),
+                    RoundedCornerShape(28.dp),
+                )
+            !coui && !glassUi && blurBars && miuixBackdrop != null ->
+                Modifier.textureBlur(miuixBackdrop, RoundedCornerShape(28.dp), blurRadius = 55f)
+            else -> Modifier
         }
 
         fun toast(s: String) {
@@ -448,6 +459,11 @@ class MainActivity : BaseActivity() {
                 if (event == Lifecycle.Event.ON_RESUME) {
                     syncVpn()
                     updateBell()
+                    onThemeModeChange(readThemeMode(sp))
+                    onAccentChange(sp.getInt("accent", DEFAULT_ACCENT))
+                    glassUi = sp.getBoolean("glass_ui", true)
+                    floatNav = sp.getBoolean("float_nav", true)
+                    blurBars = sp.getBoolean("blur_bars", true)
                     if (tab == 2) loadFavorites()
                 }
             }
@@ -468,20 +484,21 @@ class MainActivity : BaseActivity() {
         }
 
         CompositionLocalProvider(
-            LocalGlassBackdrop provides glassBackdrop,
-            LocalGlassEnabled provides glassUi,
+            LocalMiuixBackdrop provides miuixBackdrop,
+            LocalCouiBackdrop provides couiBackdrop,
+            LocalMaterialEffects provides glassUi,
         ) {
-        Scaffold(
+        AppScaffold(
             topBar = {
                 CenteredTopBar(
                     title = "二课助手",
                     subtitle = sp.getString("user", "") ?: "",
                     actions = {
                         Box(modifier = Modifier.padding(end = 4.dp), contentAlignment = Alignment.Center) {
-                            IconButton(onClick = {
+                            AppIconButton(onClick = {
                                 activity.startActivity(Intent(activity, NotificationActivity::class.java))
                             }) {
-                                Icon(MiuixIcons.Symbol.Messages.asImageVector(), contentDescription = "消息")
+                                AppIcon(AppIcons.messages, contentDescription = "消息")
                             }
                             if (unread > 0) {
                                 Box(modifier = Modifier.align(Alignment.TopEnd)) {
@@ -489,50 +506,56 @@ class MainActivity : BaseActivity() {
                                 }
                             }
                         }
-                        IconButton(onClick = { showSettings = true }) {
-                            Icon(MiuixIcons.Symbol.Settings.asImageVector(), contentDescription = "设置")
+                        AppIconButton(onClick = { showSettings = true }) {
+                            AppIcon(AppIcons.settings, contentDescription = "设置")
                         }
                     },
                 )
             },
             bottomBar = {
                 if (!floatNav) {
-                    NavigationBar {
-                        NavigationBarItem(
+                    AppNavigationBar {
+                        AppNavigationItem(
                             selected = tab == 0,
                             onClick = { setTab(0) },
-                            icon = MiuixIcons.Symbol.Tasks.asImageVector(),
+                            icon = AppIcons.tasks,
                             label = "我的活动",
                         )
-                        NavigationBarItem(
+                        AppNavigationItem(
                             selected = tab == 1,
                             onClick = { setTab(1) },
-                            icon = MiuixIcons.Symbol.Community.asImageVector(),
+                            icon = AppIcons.community,
                             label = "活动广场",
                         )
-                        NavigationBarItem(
+                        AppNavigationItem(
                             selected = tab == 2,
                             onClick = { setTab(2) },
-                            icon = MiuixIcons.Symbol.Contacts.asImageVector(),
+                            icon = AppIcons.contacts,
                             label = "我的",
                         )
                     }
                 }
             },
-            containerColor = MiuixTheme.colorScheme.surface,
+            containerColor = AppDesign.colorScheme.surface,
         ) { padding ->
             Box(modifier = Modifier.fillMaxSize().padding(padding)) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .then(if (glassBackdrop != null) Modifier.layerBackdrop(glassBackdrop) else Modifier)
-                        .background(MiuixTheme.colorScheme.surface),
+                        .then(
+                            when {
+                                coui && couiBackdrop != null -> Modifier.couiLayerBackdrop(couiBackdrop)
+                                !coui && miuixBackdrop != null -> Modifier.miuixLayerBackdrop(miuixBackdrop)
+                                else -> Modifier
+                            }
+                        )
+                        .background(AppDesign.colorScheme.surface),
                 ) {
                     if (status.isNotEmpty()) {
-                        Text(
+                        AppText(
                             text = status,
-                            style = MiuixTheme.textStyles.footnote1,
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            style = AppDesign.textStyles.footnote1,
+                            color = AppDesign.colorScheme.onSurfaceVariantSummary,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                         )
                     }
@@ -626,16 +649,35 @@ class MainActivity : BaseActivity() {
                 }
 
                 if (floatNav) {
-                    if (glassUi) {
-                        GlassNavigationBar(
+                    if (coui) {
+                        FloatingBottomBar(
                             items = listOf(
-                                GlassNavigationItem(MiuixIcons.Symbol.Tasks.asImageVector(), "我的活动"),
-                                GlassNavigationItem(MiuixIcons.Symbol.Community.asImageVector(), "活动广场"),
-                                GlassNavigationItem(MiuixIcons.Symbol.Contacts.asImageVector(), "我的"),
+                                BottomBarItem(AppIcons.tasks, "我的活动"),
+                                BottomBarItem(AppIcons.community, "活动广场"),
+                                BottomBarItem(AppIcons.contacts, "我的"),
                             ),
                             selectedIndex = tab,
                             onSelect = { setTab(it) },
-                            backdrop = if (blurBars) glassBackdrop else null,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth(),
+                            containerColor = if (glassUi) {
+                                AppDesign.colorScheme.surfaceContainer.copy(alpha = 0.72f)
+                            } else {
+                                AppDesign.colorScheme.surfaceContainer
+                            },
+                            overlayModifier = barBlurModifier,
+                        )
+                    } else if (glassUi) {
+                        GlassNavigationBar(
+                            items = listOf(
+                                GlassNavigationItem(AppIcons.glassTasks, "我的活动"),
+                                GlassNavigationItem(AppIcons.glassCommunity, "活动广场"),
+                                GlassNavigationItem(AppIcons.glassContacts, "我的"),
+                            ),
+                            selectedIndex = tab,
+                            onSelect = { setTab(it) },
+                            backdrop = if (blurBars) miuixBackdrop else null,
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
                                 .fillMaxWidth()
@@ -644,9 +686,9 @@ class MainActivity : BaseActivity() {
                     } else {
                         FloatingBottomBar(
                             items = listOf(
-                                BottomBarItem(MiuixIcons.Symbol.Tasks.asImageVector(), "我的活动"),
-                                BottomBarItem(MiuixIcons.Symbol.Community.asImageVector(), "活动广场"),
-                                BottomBarItem(MiuixIcons.Symbol.Contacts.asImageVector(), "我的"),
+                                BottomBarItem(AppIcons.tasks, "我的活动"),
+                                BottomBarItem(AppIcons.community, "活动广场"),
+                                BottomBarItem(AppIcons.contacts, "我的"),
                             ),
                             selectedIndex = tab,
                             onSelect = { setTab(it) },
@@ -654,9 +696,9 @@ class MainActivity : BaseActivity() {
                                 .align(Alignment.BottomCenter)
                                 .fillMaxWidth(),
                             containerColor = if (useBlur) {
-                                MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.72f)
+                                AppDesign.colorScheme.surfaceContainer.copy(alpha = 0.72f)
                             } else {
-                                MiuixTheme.colorScheme.surfaceContainer
+                                AppDesign.colorScheme.surfaceContainer
                             },
                             overlayModifier = barBlurModifier,
                         )
@@ -738,21 +780,6 @@ class MainActivity : BaseActivity() {
                     )
                 }
 
-                SingleSelectDialog(
-                    show = showThemeMode,
-                    title = "深色模式",
-                    options = listOf("跟随系统", "浅色", "深色"),
-                    selectedIndex = themeModeIndex(themeMode),
-                    onSelect = { index ->
-                        val mode = themeModeValue(index)
-                        AppLog.i("Settings.themeMode=$mode")
-                        sp.edit().putString("theme_mode", mode).remove("dark").apply()
-                        onThemeModeChange(mode)
-                        showThemeMode = false
-                    },
-                    onDismiss = { showThemeMode = false },
-                )
-
                 if (showSettings) {
                     val settingsContent: @Composable () -> Unit = {
                         Column(
@@ -764,78 +791,14 @@ class MainActivity : BaseActivity() {
                                 .padding(bottom = 18.dp),
                         ) {
                             LinkRow(
-                                title = "深色模式",
-                                summary = themeModeLabel(themeMode),
-                                onClick = { showThemeMode = true },
-                            )
-                            Text(
-                                text = "主题色",
-                                style = MiuixTheme.textStyles.body1,
-                                modifier = Modifier.padding(top = 10.dp, bottom = 8.dp),
-                            )
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                ACCENT_OPTIONS.forEach { (name, color) ->
-                                    AccentDot(
-                                        color = Color(color),
-                                        selected = accent == color,
-                                        onClick = {
-                                            AppLog.i("Settings.accent=#${Integer.toHexString(color)}")
-                                            sp.edit().putInt("accent", color).apply()
-                                            onAccentChange(color)
-                                        },
+                                title = "外观与主题",
+                                summary = "${uiStyleLabel(readUiStyle(sp))} · ${themeModeLabel(themeMode)}",
+                                onClick = {
+                                    showSettings = false
+                                    activity.startActivity(
+                                        Intent(activity, AppearanceActivity::class.java)
                                     )
-                                }
-                            }
-                            Text(
-                                text = ACCENT_OPTIONS.firstOrNull { it.second == accent }?.first ?: "",
-                                style = MiuixTheme.textStyles.footnote2,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                modifier = Modifier.padding(top = 2.dp),
-                            )
-                            SwitchRow(
-                                title = "悬浮底栏",
-                                checked = floatNav,
-                                onCheckedChange = { on ->
-                                    AppLog.i("Settings.floatNav=$on")
-                                    sp.edit().putBoolean("float_nav", on).apply()
-                                    floatNav = on
-                                    if (!on && blurBars) {
-                                        blurBars = false
-                                        sp.edit().putBoolean("blur_bars", false).apply()
-                                    }
                                 },
-                            )
-                            SwitchRow(
-                                title = "背景模糊（Android 13+）",
-                                checked = blurBars,
-                                onCheckedChange = { on ->
-                                    if (on && Build.VERSION.SDK_INT < 33) {
-                                        toast("当前系统不支持背景模糊（需 Android 13+）")
-                                    } else {
-                                        AppLog.i("Settings.blurBars=$on")
-                                        sp.edit().putBoolean("blur_bars", on).apply()
-                                        blurBars = on
-                                        if (on && !floatNav) {
-                                            floatNav = true
-                                            sp.edit().putBoolean("float_nav", true).apply()
-                                        }
-                                    }
-                                },
-                            )
-                            SwitchRow(
-                                title = "液态玻璃（OS4 玻璃效果）",
-                                checked = glassUi,
-                                onCheckedChange = { on ->
-                                    AppLog.i("Settings.glassUi=$on")
-                                    sp.edit().putBoolean("glass_ui", on).apply()
-                                    glassUi = on
-                                },
-                            )
-                            Text(
-                                text = "液态玻璃为 Miuix 0.9.5 的 OS4 玻璃材质（Android 13+ 生效），作用于悬浮底栏、对话框与设置面板；关闭后回到普通样式。背景模糊在关闭液态玻璃时作用于悬浮底栏。",
-                                style = MiuixTheme.textStyles.footnote2,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                modifier = Modifier.padding(bottom = 4.dp),
                             )
                             SwitchRow(
                                 title = "webVPN 模式（校外 / 流量）",
@@ -852,10 +815,10 @@ class MainActivity : BaseActivity() {
                                     }
                                 },
                             )
-                            Text(
+                            AppText(
                                 text = Vpn.statusText(sp),
-                                style = MiuixTheme.textStyles.footnote2,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                style = AppDesign.textStyles.footnote2,
+                                color = AppDesign.colorScheme.onSurfaceVariantSummary,
                                 modifier = Modifier.padding(top = 2.dp),
                             )
                             LinkRow(
@@ -930,11 +893,33 @@ class MainActivity : BaseActivity() {
                             )
                         }
                     }
-                    if (glassUi) {
+                    val isDark = AppDesign.colorScheme.background.luminance() < 0.5f
+                    if (coui) {
+                        val backdrop = LocalCouiBackdrop.current
+                        if (glassUi && LocalMaterialEffects.current && backdrop != null) {
+                            CouiOverlayBottomSheet(
+                                show = showSettings,
+                                title = "设置",
+                                backgroundColor = Color.Transparent,
+                                backgroundModifier = Modifier.couiMaterialBlur(
+                                    backdrop,
+                                    MaterialBlurDefaults.bottomSheet(isDark),
+                                ),
+                                materialStroke = true,
+                                onDismissRequest = { showSettings = false },
+                            ) { settingsContent() }
+                        } else {
+                            CouiOverlayBottomSheet(
+                                show = showSettings,
+                                title = "设置",
+                                onDismissRequest = { showSettings = false },
+                            ) { settingsContent() }
+                        }
+                    } else if (glassUi) {
                         GlassBottomSheet(
                             show = showSettings,
                             title = "设置",
-                            backdrop = LocalGlassBackdrop.current,
+                            backdrop = LocalMiuixBackdrop.current,
                             onDismissRequest = { showSettings = false },
                         ) { _ -> settingsContent() }
                     } else {
@@ -1017,9 +1002,9 @@ private fun MyActivityCard(
         onClick = { onOpen(id, name) },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
+            AppText(
                 text = name,
-                style = MiuixTheme.textStyles.body1,
+                style = AppDesign.textStyles.body1,
                 fontWeight = FontWeight.Bold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -1043,9 +1028,9 @@ private fun MyActivityCard(
             signedIn -> "签到状态：已签到 ✅"
             else -> "签到状态：未签到"
         }
-        Text(
+        AppText(
             text = signText,
-            style = MiuixTheme.textStyles.footnote1,
+            style = AppDesign.textStyles.footnote1,
             color = signColor,
             modifier = Modifier.padding(top = 4.dp),
         )
@@ -1060,10 +1045,10 @@ private fun MyActivityCard(
             }
         }
         if (st != 5) {
-            Text(
+            AppText(
                 text = "报名阶段已结束，不可取消报名",
-                style = MiuixTheme.textStyles.footnote2,
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                style = AppDesign.textStyles.footnote2,
+                color = AppDesign.colorScheme.onSurfaceVariantSummary,
                 modifier = Modifier.padding(top = 6.dp),
             )
         }
@@ -1108,12 +1093,12 @@ private fun ActivityPlazaTab(
     Column(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.padding(start = 14.dp, end = 14.dp)) {
             HeaderRow("活动广场", onRefresh)
-            TextField(
+            AppTextField(
                 value = keyword,
                 onValueChange = onKeyword,
                 label = "搜索活动名称 / 种类…",
                 singleLine = true,
-                leadingIcon = { Icon(MiuixIcons.Symbol.Search.asImageVector(), contentDescription = null) },
+                leadingIcon = { AppIcon(AppIcons.search, contentDescription = null) },
                 modifier = Modifier.fillMaxWidth(),
             )
             HorizontalChips {
@@ -1228,10 +1213,10 @@ private fun ActivityPlazaTab(
                     FilterChip(labels[i], selected = selectedStatuses.contains(v), onClick = { onToggleStatus(v) })
                 }
             }
-            Text(
+            AppText(
                 text = "筛选结果 ${filtered.size} / 全部 $total",
-                style = MiuixTheme.textStyles.footnote1,
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                style = AppDesign.textStyles.footnote1,
+                color = AppDesign.colorScheme.onSurfaceVariantSummary,
                 modifier = Modifier.padding(bottom = 6.dp),
             )
         }
@@ -1262,9 +1247,9 @@ private fun ActivityCard(
     val name = o.optString("name")
     AppCard(modifier = Modifier.fillMaxWidth(), onClick = { onOpen(id, name) }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
+            AppText(
                 text = name,
-                style = MiuixTheme.textStyles.body1,
+                style = AppDesign.textStyles.body1,
                 fontWeight = FontWeight.Bold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -1308,30 +1293,30 @@ private fun ProfileTab(
         } else {
             item {
                 AppCard(modifier = Modifier.fillMaxWidth()) {
-                    Text(
+                    AppText(
                         text = safe(profile.optString("name")),
-                        style = MiuixTheme.textStyles.title2,
+                        style = AppDesign.textStyles.title2,
                         fontWeight = FontWeight.Bold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     val grade = if (profile.optInt("grade", 0) > 0) "${profile.optInt("grade")}级" else ""
-                    Text(
+                    AppText(
                         text = "学号 ${safe(profile.optString("code"))} · ${safe(profile.optString("collegeName"))}",
-                        style = MiuixTheme.textStyles.footnote1,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        style = AppDesign.textStyles.footnote1,
+                        color = AppDesign.colorScheme.onSurfaceVariantSummary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 3.dp),
                     )
-                    Text(
+                    AppText(
                         text = "${safe(profile.optString("majorName"))} · ${safe(profile.optString("className"))}" +
                             (if (grade.isEmpty()) "" else " · $grade"),
-                        style = MiuixTheme.textStyles.footnote1,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        style = AppDesign.textStyles.footnote1,
+                        color = AppDesign.colorScheme.onSurfaceVariantSummary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
@@ -1353,16 +1338,16 @@ private fun ProfileTab(
             }
             item {
                 AppCard(modifier = Modifier.fillMaxWidth()) {
-                    Text(
+                    AppText(
                         text = "已获学时",
-                        style = MiuixTheme.textStyles.footnote1,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        style = AppDesign.textStyles.footnote1,
+                        color = AppDesign.colorScheme.onSurfaceVariantSummary,
                         fontWeight = FontWeight.Bold,
                     )
-                    Text(
+                    AppText(
                         text = fmtNum(total),
-                        style = MiuixTheme.textStyles.title1,
-                        color = MiuixTheme.colorScheme.primary,
+                        style = AppDesign.textStyles.title1,
+                        color = AppDesign.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -1371,10 +1356,10 @@ private fun ProfileTab(
                             .padding(top = 4.dp),
                     )
                     val unit = safe(profile.optString("hourUnit"))
-                    Text(
+                    AppText(
                         text = "单位：${if (unit.isEmpty()) "学时" else unit}",
-                        style = MiuixTheme.textStyles.footnote2,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        style = AppDesign.textStyles.footnote2,
+                        color = AppDesign.colorScheme.onSurfaceVariantSummary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.fillMaxWidth(),
@@ -1402,18 +1387,18 @@ private fun ProfileTab(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Text(
+                        AppText(
                             text = safe(c.optString("classifyName")),
-                            style = MiuixTheme.textStyles.body1,
+                            style = AppDesign.textStyles.body1,
                             fontWeight = FontWeight.Bold,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
                         )
-                        Text(
+                        AppText(
                             text = fmtNum(got) + (if (need > 0) " / ${fmtNum(need)}" else ""),
-                            style = MiuixTheme.textStyles.body1,
-                            color = MiuixTheme.colorScheme.primary,
+                            style = AppDesign.textStyles.body1,
+                            color = AppDesign.colorScheme.primary,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -1440,9 +1425,9 @@ private fun FavoriteCard(
     val st = o.optInt("status")
     AppCard(modifier = Modifier.fillMaxWidth(), onClick = { onOpen(id, name) }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
+            AppText(
                 text = name,
-                style = MiuixTheme.textStyles.body1,
+                style = AppDesign.textStyles.body1,
                 fontWeight = FontWeight.Bold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,

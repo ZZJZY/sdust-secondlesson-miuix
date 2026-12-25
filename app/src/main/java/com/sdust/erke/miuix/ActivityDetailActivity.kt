@@ -63,12 +63,12 @@ import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
-import top.yukonga.miuix.kmp.icon.symbol.Refresh
-import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
+import io.github.suqi8.coui.kmp.blur.layerBackdrop as couiLayerBackdrop
+import io.github.suqi8.coui.kmp.blur.rememberLayerBackdrop as couiRememberLayerBackdrop
+import io.github.suqi8.coui.kmp.shader.isRuntimeShaderSupported as couiShaderSupported
+import top.yukonga.miuix.kmp.blur.layerBackdrop as miuixLayerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop as miuixRememberLayerBackdrop
+import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported as miuixShaderSupported
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.io.File
 import java.io.FileOutputStream
@@ -244,60 +244,72 @@ class ActivityDetailActivity : BaseActivity() {
 
         BackHandler { finish() }
 
+        val coui = isCouiStyle()
         val glassEnabled = sp.getBoolean("glass_ui", true)
-        val glassSupported = remember { Build.VERSION.SDK_INT >= 33 && isRuntimeShaderSupported() }
-        val glassBackdrop = if (glassEnabled && glassSupported) rememberLayerBackdrop() else null
+        val glassSupported = remember {
+            Build.VERSION.SDK_INT >= 33 &&
+                if (coui) couiShaderSupported() else miuixShaderSupported()
+        }
+        val miuixBackdrop = if (!coui && glassEnabled && glassSupported) miuixRememberLayerBackdrop() else null
+        val couiBackdrop = if (coui && glassEnabled && glassSupported) couiRememberLayerBackdrop() else null
 
         val d = detail
         val status = d?.optInt("status") ?: 0
         val applyStatus = d?.optInt("applyStatus") ?: 0
 
-        Scaffold(
+        AppScaffold(
             topBar = {
-                SmallTopAppBar(
+                AppTopBar(
                     title = "活动详情",
                     navigationIcon = {
-                        IconButton(onClick = { finish() }) {
-                            Icon(MiuixIcons.Symbol.ChevronBackward.asImageVector(), contentDescription = "返回")
+                        AppIconButton(onClick = { finish() }) {
+                            AppIcon(AppIcons.chevronBackward, contentDescription = "返回")
                         }
                     },
                     actions = {
                         if (d != null && applyStatus != 2) {
-                            TextButton(text = "立即抢", onClick = { showEnrollConfirm = true })
+                            AppTextButton(text = "立即抢", onClick = { showEnrollConfirm = true })
                         }
-                        IconButton(onClick = {
+                        AppIconButton(onClick = {
                             if (!loading) {
                                 toast("刷新中…")
                                 load()
                             }
                         }) {
-                            Icon(MiuixIcons.Symbol.Refresh.asImageVector(), contentDescription = "刷新")
+                            AppIcon(AppIcons.refresh, contentDescription = "刷新")
                         }
                     },
                 )
             },
-            containerColor = MiuixTheme.colorScheme.surface,
+            containerColor = AppDesign.colorScheme.surface,
         ) { padding ->
             CompositionLocalProvider(
-                LocalGlassBackdrop provides glassBackdrop,
-                LocalGlassEnabled provides glassEnabled,
+                LocalMiuixBackdrop provides miuixBackdrop,
+                LocalCouiBackdrop provides couiBackdrop,
+                LocalMaterialEffects provides glassEnabled,
             ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
-                    .then(if (glassBackdrop != null) Modifier.layerBackdrop(glassBackdrop) else Modifier)
-                    .background(MiuixTheme.colorScheme.surface),
+                    .then(
+                        when {
+                            coui && couiBackdrop != null -> Modifier.couiLayerBackdrop(couiBackdrop)
+                            !coui && miuixBackdrop != null -> Modifier.miuixLayerBackdrop(miuixBackdrop)
+                            else -> Modifier
+                        }
+                    )
+                    .background(AppDesign.colorScheme.surface),
             ) {
                 when {
-                    loadError != null -> Text(
+                    loadError != null -> AppText(
                         text = loadError ?: "",
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        color = AppDesign.colorScheme.onSurfaceVariantSummary,
                         modifier = Modifier.padding(18.dp),
                     )
-                    d == null -> Text(
+                    d == null -> AppText(
                         text = "加载中…",
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        color = AppDesign.colorScheme.onSurfaceVariantSummary,
                         modifier = Modifier.padding(18.dp),
                     )
                     else -> LazyColumn(
@@ -307,9 +319,9 @@ class ActivityDetailActivity : BaseActivity() {
                     ) {
                         item {
                             AppCard(modifier = Modifier.fillMaxWidth()) {
-                                Text(
+                                AppText(
                                     text = d.optString("name", fallbackName),
-                                    style = MiuixTheme.textStyles.title3,
+                                    style = AppDesign.textStyles.title3,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 2,
                                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -325,8 +337,8 @@ class ActivityDetailActivity : BaseActivity() {
                                     if (classify.isNotEmpty()) {
                                         TintChip(
                                             text = classify,
-                                            fg = MiuixTheme.colorScheme.primary,
-                                            bg = MiuixTheme.colorScheme.primary.copy(alpha = 0.12f),
+                                            fg = AppDesign.colorScheme.primary,
+                                            bg = AppDesign.colorScheme.primary.copy(alpha = 0.12f),
                                         )
                                     }
                                 }
@@ -339,12 +351,12 @@ class ActivityDetailActivity : BaseActivity() {
                                 ) {
                                     Box(modifier = Modifier.weight(1f)) {
                                         countdown?.let {
-                                            Text(
+                                            AppText(
                                                 text = it,
-                                                style = MiuixTheme.textStyles.body1,
+                                                style = AppDesign.textStyles.body1,
                                                 fontWeight = FontWeight.Bold,
-                                                color = if (countdownActive) MiuixTheme.colorScheme.primary
-                                                else MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                                color = if (countdownActive) AppDesign.colorScheme.primary
+                                                else AppDesign.colorScheme.onSurfaceVariantSummary,
                                                 maxLines = 1,
                                                 softWrap = false,
                                                 autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
@@ -356,14 +368,14 @@ class ActivityDetailActivity : BaseActivity() {
                                                     .fillMaxWidth()
                                                     .clip(RoundedCornerShape(12.dp))
                                                     .background(
-                                                        if (countdownActive) MiuixTheme.colorScheme.primary.copy(alpha = 0.12f)
-                                                        else MiuixTheme.colorScheme.secondaryContainer
+                                                        if (countdownActive) AppDesign.colorScheme.primary.copy(alpha = 0.12f)
+                                                        else AppDesign.colorScheme.secondaryContainer
                                                     )
                                                     .padding(horizontal = 12.dp, vertical = 9.dp),
                                             )
                                         }
                                     }
-                                    TextButton(
+                                    AppTextButton(
                                         text = if (favSaved) "★ 已收藏" else "☆ 收藏",
                                         onClick = { toggleFavorite() },
                                     )
@@ -405,15 +417,15 @@ class ActivityDetailActivity : BaseActivity() {
 
                         item {
                             AppCard(modifier = Modifier.fillMaxWidth()) {
-                                Text(
+                                AppText(
                                     text = "添加到系统日历",
-                                    style = MiuixTheme.textStyles.body1,
+                                    style = AppDesign.textStyles.body1,
                                     fontWeight = FontWeight.Bold,
                                 )
-                                Text(
+                                AppText(
                                     text = "抢活动日程用报名时间，参加活动日程用活动时间",
-                                    style = MiuixTheme.textStyles.footnote2,
-                                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                    style = AppDesign.textStyles.footnote2,
+                                    color = AppDesign.colorScheme.onSurfaceVariantSummary,
                                     modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
                                 )
                                 val actName = d.optString("name", fallbackName)
@@ -451,15 +463,15 @@ class ActivityDetailActivity : BaseActivity() {
                         if (intro.isNotEmpty()) {
                             item {
                                 AppCard(modifier = Modifier.fillMaxWidth()) {
-                                    Text(
+                                    AppText(
                                         text = "活动简介",
-                                        style = MiuixTheme.textStyles.body1,
+                                        style = AppDesign.textStyles.body1,
                                         fontWeight = FontWeight.Bold,
                                     )
-                                    Text(
+                                    AppText(
                                         text = intro,
-                                        style = MiuixTheme.textStyles.body2,
-                                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                        style = AppDesign.textStyles.body2,
+                                        color = AppDesign.colorScheme.onSurfaceVariantSummary,
                                         modifier = Modifier.padding(top = 6.dp),
                                     )
                                 }
@@ -470,17 +482,17 @@ class ActivityDetailActivity : BaseActivity() {
                         if (att != null && att.length() > 0) {
                             item {
                                 AppCard(modifier = Modifier.fillMaxWidth()) {
-                                    Text(
+                                    AppText(
                                         text = "附件（${att.length()}）",
-                                        style = MiuixTheme.textStyles.body1,
+                                        style = AppDesign.textStyles.body1,
                                         fontWeight = FontWeight.Bold,
                                     )
                                     for (i in 0 until att.length()) {
                                         val a = att.optJSONObject(i) ?: continue
-                                        Text(
+                                        AppText(
                                             text = "· ${a.optString("name")}",
-                                            color = MiuixTheme.colorScheme.primary,
-                                            style = MiuixTheme.textStyles.body2,
+                                            color = AppDesign.colorScheme.primary,
+                                            style = AppDesign.textStyles.body2,
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .clickable { attachTarget = a }
@@ -525,10 +537,10 @@ class ActivityDetailActivity : BaseActivity() {
                                         }
                                     }
                                     if (status != 5) {
-                                        Text(
+                                        AppText(
                                             text = "报名阶段已结束，不可取消报名",
-                                            style = MiuixTheme.textStyles.footnote2,
-                                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                            style = AppDesign.textStyles.footnote2,
+                                            color = AppDesign.colorScheme.onSurfaceVariantSummary,
                                             modifier = Modifier.padding(top = 6.dp),
                                         )
                                     }
@@ -562,7 +574,7 @@ class ActivityDetailActivity : BaseActivity() {
                     },
                     onDismiss = { showCancelConfirm = false },
                     extra = {
-                        top.yukonga.miuix.kmp.basic.TextField(
+                        AppTextField(
                             value = cancelReason,
                             onValueChange = { cancelReason = it },
                             label = "取消原因（可留空）",
@@ -619,7 +631,7 @@ class ActivityDetailActivity : BaseActivity() {
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             Row(modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
-                                TextButton(
+                                AppTextButton(
                                     text = "关闭",
                                     onClick = { previewBmp.value = null },
                                     modifier = Modifier.weight(1f),
@@ -833,10 +845,10 @@ private fun fmtLeft(ms: Long): String {
 
 @Composable
 private fun DetailLine(label: String, value: String) {
-    Text(
+    AppText(
         text = label + value,
-        style = MiuixTheme.textStyles.body2,
-        color = MiuixTheme.colorScheme.onSurface,
+        style = AppDesign.textStyles.body2,
+        color = AppDesign.colorScheme.onSurface,
         modifier = Modifier.padding(vertical = 3.dp),
     )
 }
@@ -849,6 +861,6 @@ private fun TintChip(text: String, fg: Color, bg: Color) {
             .background(bg)
             .padding(horizontal = 9.dp, vertical = 2.dp),
     ) {
-        Text(text = text, color = fg, fontSize = 11.sp)
+        AppText(text = text, color = fg, fontSize = 11.sp)
     }
 }

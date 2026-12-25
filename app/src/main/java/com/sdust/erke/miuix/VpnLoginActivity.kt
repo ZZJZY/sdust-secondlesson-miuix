@@ -39,8 +39,6 @@ import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -141,22 +139,22 @@ class VpnLoginActivity : BaseActivity() {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(MiuixTheme.colorScheme.background),
+                    .background(AppDesign.colorScheme.background),
             ) {
                 Column(
                     modifier = Modifier.align(Alignment.Center),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(
+                    AppText(
                         text = "正在自动续期 webVPN 登录…",
-                        style = MiuixTheme.textStyles.body1,
-                        color = MiuixTheme.colorScheme.primary,
+                        style = AppDesign.textStyles.body1,
+                        color = AppDesign.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
                     )
-                    Text(
+                    AppText(
                         text = statusState.value,
-                        style = MiuixTheme.textStyles.footnote1,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        style = AppDesign.textStyles.footnote1,
+                        color = AppDesign.colorScheme.onSurfaceVariantSummary,
                         modifier = Modifier.padding(top = 8.dp),
                     )
                 }
@@ -171,24 +169,24 @@ class VpnLoginActivity : BaseActivity() {
             return
         }
 
-        Scaffold(
+        AppScaffold(
             topBar = {
-                SmallTopAppBar(
+                AppTopBar(
                     title = "webVPN 登录（校外/流量）",
                     navigationIcon = {
-                        IconButton(onClick = { finish() }) {
-                            Icon(MiuixIcons.Symbol.ChevronBackward.asImageVector(), contentDescription = "返回")
+                        AppIconButton(onClick = { finish() }) {
+                            AppIcon(AppIcons.chevronBackward, contentDescription = "返回")
                         }
                     },
                 )
             },
-            containerColor = MiuixTheme.colorScheme.surface,
+            containerColor = AppDesign.colorScheme.surface,
         ) { padding ->
             Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-                Text(
+                AppText(
                     text = statusState.value,
-                    style = MiuixTheme.textStyles.footnote1,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    style = AppDesign.textStyles.footnote1,
+                    color = AppDesign.colorScheme.onSurfaceVariantSummary,
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
                 )
                 AndroidView(
@@ -198,11 +196,11 @@ class VpnLoginActivity : BaseActivity() {
                         .fillMaxWidth(),
                 )
                 Row(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
-                    Button(
+                    AppButton(
                         onClick = { saveCookies() },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("我已完成登录，继续")
+                        AppText("我已完成登录，继续")
                     }
                 }
             }

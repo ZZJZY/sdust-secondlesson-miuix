@@ -35,8 +35,6 @@ import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 开发者选项里的自定义脚本：新增、编辑、删除并用 Rhino 运行。 */
@@ -118,20 +116,20 @@ class ScriptsActivity : BaseActivity() {
             Toast.makeText(activity, "已保存", Toast.LENGTH_SHORT).show()
         }
 
-        Scaffold(
+        AppScaffold(
             topBar = {
-                SmallTopAppBar(
+                AppTopBar(
                     title = "自定义脚本",
                     navigationIcon = {
-                        IconButton(onClick = {
+                        AppIconButton(onClick = {
                             if (editing) editing = false else finish()
                         }) {
-                            Icon(MiuixIcons.Symbol.ChevronBackward.asImageVector(), contentDescription = "返回")
+                            AppIcon(AppIcons.chevronBackward, contentDescription = "返回")
                         }
                     },
                 )
             },
-            containerColor = MiuixTheme.colorScheme.surface,
+            containerColor = AppDesign.colorScheme.surface,
         ) { padding ->
             Box(modifier = Modifier.fillMaxSize()) {
                 Column(
@@ -143,43 +141,43 @@ class ScriptsActivity : BaseActivity() {
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     if (!editing) {
-                        Text(
+                        AppText(
                             text = "实验性功能：脚本使用 JavaScript（Rhino）在本机运行。可用对象：log(...)、prefs.get/set/getBool/getInt/remove、account.current/user/list、app.version/packageName。脚本可读写当前账号的本地设置，请只运行自己信任的代码。",
-                            style = MiuixTheme.textStyles.footnote1,
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            style = AppDesign.textStyles.footnote1,
+                            color = AppDesign.colorScheme.onSurfaceVariantSummary,
                             modifier = Modifier.padding(horizontal = 2.dp),
                         )
                         if (scripts.isEmpty()) {
-                            Text(
+                            AppText(
                                 text = "还没有脚本，点下方「新建脚本」添加一个。",
-                                style = MiuixTheme.textStyles.footnote1,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                style = AppDesign.textStyles.footnote1,
+                                color = AppDesign.colorScheme.onSurfaceVariantSummary,
                                 modifier = Modifier.padding(horizontal = 2.dp, vertical = 8.dp),
                             )
                         }
                         scripts.forEach { name ->
                             AppCard {
-                                Text(
+                                AppText(
                                     text = name,
-                                    style = MiuixTheme.textStyles.body1,
+                                    style = AppDesign.textStyles.body1,
                                     fontWeight = FontWeight.Bold,
                                 )
                                 Row(
                                     modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
-                                    TextButton(
+                                    AppTextButton(
                                         text = "运行",
                                         onClick = { runScript(DevScripts.read(activity, name)) },
                                         modifier = Modifier.weight(1f),
                                         enabled = !running,
                                     )
-                                    TextButton(
+                                    AppTextButton(
                                         text = "编辑",
                                         onClick = { editScript(name) },
                                         modifier = Modifier.weight(1f),
                                     )
-                                    TextButton(
+                                    AppTextButton(
                                         text = "删除",
                                         onClick = { deleteTarget = name },
                                         modifier = Modifier.weight(1f),
@@ -187,19 +185,19 @@ class ScriptsActivity : BaseActivity() {
                                 }
                             }
                         }
-                        Button(onClick = { newScript() }, modifier = Modifier.fillMaxWidth()) {
-                            Text("新建脚本")
+                        AppButton(onClick = { newScript() }, modifier = Modifier.fillMaxWidth()) {
+                            AppText("新建脚本")
                         }
                     } else {
                         AppCard {
-                            TextField(
+                            AppTextField(
                                 value = draftName,
                                 onValueChange = { draftName = it },
                                 label = "脚本名称",
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
                             )
-                            TextField(
+                            AppTextField(
                                 value = draftCode,
                                 onValueChange = { draftCode = it },
                                 label = "JavaScript 代码",
@@ -213,22 +211,22 @@ class ScriptsActivity : BaseActivity() {
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            TextButton(
+                            AppTextButton(
                                 text = "取消",
                                 onClick = { editing = false },
                                 modifier = Modifier.weight(1f),
                             )
-                            TextButton(
+                            AppTextButton(
                                 text = "运行",
                                 onClick = { runScript(draftCode) },
                                 modifier = Modifier.weight(1f),
                                 enabled = !running,
                             )
-                            Button(
+                            AppButton(
                                 onClick = { saveDraft() },
                                 modifier = Modifier.weight(1f),
                             ) {
-                                Text("保存")
+                                AppText("保存")
                             }
                         }
                     }
@@ -246,13 +244,13 @@ class ScriptsActivity : BaseActivity() {
                                 .heightIn(max = 380.dp)
                                 .verticalScroll(rememberScrollState()),
                         ) {
-                            Text(text = text, style = MiuixTheme.textStyles.footnote1)
+                            AppText(text = text, style = AppDesign.textStyles.footnote1)
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            TextButton(
+                            AppTextButton(
                                 text = "关闭",
                                 onClick = { output = null },
                                 modifier = Modifier.weight(1f),

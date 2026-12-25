@@ -31,8 +31,6 @@ import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 调试日志查看页：查看 app.log / crash.log，支持复制、分享、清空。 */
@@ -87,22 +85,22 @@ class LogViewActivity : BaseActivity() {
 
         BackHandler { finish() }
 
-        Scaffold(
+        AppScaffold(
             topBar = {
-                SmallTopAppBar(
+                AppTopBar(
                     title = "调试日志",
                     navigationIcon = {
-                        IconButton(onClick = { finish() }) {
-                            Icon(MiuixIcons.Symbol.ChevronBackward.asImageVector(), contentDescription = "返回")
+                        AppIconButton(onClick = { finish() }) {
+                            AppIcon(AppIcons.chevronBackward, contentDescription = "返回")
                         }
                     },
                     actions = {
-                        TextButton(text = "复制", onClick = { copyLog() })
-                        TextButton(text = "分享", onClick = { shareLog() })
+                        AppTextButton(text = "复制", onClick = { copyLog() })
+                        AppTextButton(text = "分享", onClick = { shareLog() })
                     },
                 )
             },
-            containerColor = MiuixTheme.colorScheme.surface,
+            containerColor = AppDesign.colorScheme.surface,
         ) { padding ->
             Column(
                 modifier = Modifier
@@ -111,25 +109,25 @@ class LogViewActivity : BaseActivity() {
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 14.dp, vertical = 10.dp),
             ) {
-                Text(
+                AppText(
                     text = "应用日志：${AppLog.logPath(activity)}\n崩溃日志：${AppLog.crashPath(activity)}",
-                    style = MiuixTheme.textStyles.footnote2,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    style = AppDesign.textStyles.footnote2,
+                    color = AppDesign.colorScheme.onSurfaceVariantSummary,
                 )
                 Row(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                    TextButton(text = "刷新", onClick = { log = AppLog.readAll(activity) })
-                    TextButton(text = "清空日志", onClick = {
+                    AppTextButton(text = "刷新", onClick = { log = AppLog.readAll(activity) })
+                    AppTextButton(text = "清空日志", onClick = {
                         AppLog.clear(activity)
                         log = AppLog.readAll(activity)
                         toast("日志已清空")
                     })
                 }
                 SelectionContainer {
-                    Text(
+                    AppText(
                         text = log,
                         fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp,
-                        color = MiuixTheme.colorScheme.onSurface,
+                        color = AppDesign.colorScheme.onSurface,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }

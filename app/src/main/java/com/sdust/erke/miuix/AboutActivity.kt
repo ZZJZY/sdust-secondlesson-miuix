@@ -42,8 +42,6 @@ import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.net.HttpURLConnection
 import java.net.URL
@@ -216,18 +214,18 @@ class AboutActivity : BaseActivity() {
             }
         }
 
-        Scaffold(
+        AppScaffold(
             topBar = {
-                SmallTopAppBar(
+                AppTopBar(
                     title = "关于",
                     navigationIcon = {
-                        IconButton(onClick = { finish() }) {
-                            Icon(MiuixIcons.Symbol.ChevronBackward.asImageVector(), contentDescription = "返回")
+                        AppIconButton(onClick = { finish() }) {
+                            AppIcon(AppIcons.chevronBackward, contentDescription = "返回")
                         }
                     },
                 )
             },
-            containerColor = MiuixTheme.colorScheme.surface,
+            containerColor = AppDesign.colorScheme.surface,
         ) { padding ->
             Box(modifier = Modifier.fillMaxSize()) {
             Column(
@@ -239,15 +237,15 @@ class AboutActivity : BaseActivity() {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 AppCard {
-                    Text(
+                    AppText(
                         text = "二课助手",
-                        style = MiuixTheme.textStyles.title3,
+                        style = AppDesign.textStyles.title3,
                         fontWeight = FontWeight.Bold,
                     )
-                    Text(
+                    AppText(
                         text = version,
-                        style = MiuixTheme.textStyles.footnote1,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        style = AppDesign.textStyles.footnote1,
+                        color = AppDesign.colorScheme.onSurfaceVariantSummary,
                         modifier = Modifier
                             .padding(top = 4.dp)
                             .clickable {
@@ -270,10 +268,10 @@ class AboutActivity : BaseActivity() {
                                 }
                             },
                     )
-                    Text(
+                    AppText(
                         text = "山东科技大学第二课堂活动查询与报名工具，Miuix 材质界面分支。",
-                        style = MiuixTheme.textStyles.body2,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        style = AppDesign.textStyles.body2,
+                        color = AppDesign.colorScheme.onSurfaceVariantSummary,
                         modifier = Modifier.padding(top = 10.dp),
                     )
                 }
@@ -287,9 +285,9 @@ class AboutActivity : BaseActivity() {
                 }
 
                 AppCard {
-                    Text(
+                    AppText(
                         text = "二课助手的诞生离不开 a1544676809/sdust-secondlesson 开放源代码项目以及其他开放源代码软件。",
-                        style = MiuixTheme.textStyles.body2,
+                        style = AppDesign.textStyles.body2,
                         modifier = Modifier.padding(bottom = 6.dp),
                     )
                     LinkRow(
@@ -307,10 +305,10 @@ class AboutActivity : BaseActivity() {
                     )
                 }
 
-                Text(
+                AppText(
                     text = "本应用仅供学习与个人使用，与学校官方无关。",
-                    style = MiuixTheme.textStyles.footnote2,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    style = AppDesign.textStyles.footnote2,
+                    color = AppDesign.colorScheme.onSurfaceVariantSummary,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
                 )
             }
@@ -333,9 +331,9 @@ class AboutActivity : BaseActivity() {
                                 .heightIn(max = 360.dp)
                                 .verticalScroll(rememberScrollState()),
                         ) {
-                            Text(
+                            AppText(
                                 text = info.body.ifBlank { "本次发布没有填写更新说明。" },
-                                style = MiuixTheme.textStyles.footnote1,
+                                style = AppDesign.textStyles.footnote1,
                             )
                         }
                     },
@@ -365,6 +363,18 @@ private val OSS_ENTRIES = listOf(
         license = "Apache-2.0",
         description = "HyperOS 风格的 Compose UI 组件、图标、模糊与 OS4 玻璃材质。",
         url = "https://github.com/compose-miuix-ui/miuix",
+    ),
+    OssEntry(
+        name = "COUI",
+        license = "Apache-2.0",
+        description = "ColorOS 17 风格的 Compose UI 组件、图标与材质模糊。",
+        url = "https://github.com/suqi8/COUI",
+    ),
+    OssEntry(
+        name = "material-color-utilities",
+        license = "Apache-2.0",
+        description = "COUI 动态取色使用的 Material 颜色工具库。",
+        url = "https://github.com/material-foundation/material-color-utilities",
     ),
     OssEntry(
         name = "Jetpack Compose / Compose Multiplatform",
@@ -420,18 +430,18 @@ class OssCreditsActivity : BaseActivity() {
     @Composable
     private fun CreditsScreen() {
         val activity = this@OssCreditsActivity
-        Scaffold(
+        AppScaffold(
             topBar = {
-                SmallTopAppBar(
+                AppTopBar(
                     title = "开源致谢",
                     navigationIcon = {
-                        IconButton(onClick = { finish() }) {
-                            Icon(MiuixIcons.Symbol.ChevronBackward.asImageVector(), contentDescription = "返回")
+                        AppIconButton(onClick = { finish() }) {
+                            AppIcon(AppIcons.chevronBackward, contentDescription = "返回")
                         }
                     },
                 )
             },
-            containerColor = MiuixTheme.colorScheme.surface,
+            containerColor = AppDesign.colorScheme.surface,
         ) { padding ->
             Column(
                 modifier = Modifier
@@ -441,40 +451,40 @@ class OssCreditsActivity : BaseActivity() {
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text(
+                AppText(
                     text = "感谢以下开放源代码项目的作者与贡献者。二课助手能够运行，离不开他们持续而慷慨的付出。",
-                    style = MiuixTheme.textStyles.body2,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    style = AppDesign.textStyles.body2,
+                    color = AppDesign.colorScheme.onSurfaceVariantSummary,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
                 )
                 OSS_ENTRIES.forEach { entry ->
                     AppCard(onClick = { openExternal(activity, entry.url) }) {
                         Row(modifier = Modifier.fillMaxWidth()) {
-                            Text(
+                            AppText(
                                 text = entry.name,
-                                style = MiuixTheme.textStyles.body1,
+                                style = AppDesign.textStyles.body1,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.weight(1f),
                             )
-                            Text(
+                            AppText(
                                 text = entry.license,
-                                style = MiuixTheme.textStyles.footnote2,
-                                color = MiuixTheme.colorScheme.primary,
+                                style = AppDesign.textStyles.footnote2,
+                                color = AppDesign.colorScheme.primary,
                             )
                         }
-                        Text(
+                        AppText(
                             text = entry.description,
-                            style = MiuixTheme.textStyles.footnote1,
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            style = AppDesign.textStyles.footnote1,
+                            color = AppDesign.colorScheme.onSurfaceVariantSummary,
                             modifier = Modifier.padding(top = 6.dp),
                         )
                     }
                 }
                 Spacer(Modifier.height(4.dp))
-                Text(
+                AppText(
                     text = "以上项目的完整许可文本可在各自的项目主页查看。",
-                    style = MiuixTheme.textStyles.footnote2,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    style = AppDesign.textStyles.footnote2,
+                    color = AppDesign.colorScheme.onSurfaceVariantSummary,
                     modifier = Modifier.padding(horizontal = 4.dp),
                 )
             }

@@ -32,7 +32,7 @@ public final class Accounts {
 
     /** 设备级设置：切换账号时保留，不写入账号快照。 */
     private static final Set<String> GLOBAL = new HashSet<>(Arrays.asList(
-            "theme_mode", "dark", "accent", "float_nav", "blur_bars", "glass_ui", "dev_options"
+            "theme_mode", "dark", "accent", "float_nav", "blur_bars", "glass_ui", "dev_options", "ui_style"
     ));
 
     private Accounts() {}

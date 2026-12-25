@@ -222,16 +222,16 @@ fun SignQrDialog(
                         .background(Color.White),
                 )
             }
-            Text(
+            AppText(
                 text = status,
                 color = statusColor,
                 fontSize = 15.sp,
                 modifier = Modifier.padding(top = 12.dp),
             )
-            Text(
+            AppText(
                 text = tip,
-                style = MiuixTheme.textStyles.footnote1,
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                style = AppDesign.textStyles.footnote1,
+                color = AppDesign.colorScheme.onSurfaceVariantSummary,
                 modifier = Modifier.padding(top = 6.dp),
             )
             Row(
@@ -240,13 +240,13 @@ fun SignQrDialog(
                     .padding(top = 14.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                TextButton(
+                AppTextButton(
                     text = "刷新状态",
                     onClick = { scope.launch { pollOnce(); refreshQr() } },
                     modifier = Modifier.weight(1f),
                 )
-                Button(onClick = onDismiss, modifier = Modifier.weight(1f)) {
-                    Text("关闭")
+                AppButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
+                    AppText("关闭")
                 }
             }
         }
